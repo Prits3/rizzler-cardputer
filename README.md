@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="docs/assets/rizzler-cardputer.svg" width="720" alt="Animated product mockup: a Cardputer-ADV where Rizzler the ghost-cat blinks, fades out, and the screen types 'Welcome to my project.'">
+  <img src="docs/assets/rizzler-cardputer.svg" width="720" alt="Animated product mockup: a stylised keyboard deck where Rizzler the ghost-cat blinks, fades out, and the screen types 'Welcome to my project.'">
 </p>
-<p align="center"><sub><b>Animated product mockup</b> (an illustration, not a photo and not a real screen recording; the screen text is made up). Real screens are <a href="#capture">further down</a>. No animation in your viewer? <a href="docs/assets/rizzler-cardputer.gif">GIF version</a>.</sub></p>
+<p align="center"><sub><b>Animated product mockup</b> (an original stylised illustration, not a photo of the device and not a real screen recording; the screen text is made up). Real screens are <a href="#capture">further down</a>. No animation in your viewer? <a href="docs/assets/rizzler-cardputer.gif">GIF version</a>.</sub></p>
 
 <h1 align="center">RIZZLER 💜⚡</h1>
 <h3 align="center">Tiny keyboard. Big attitude. Flags to capture.</h3>
@@ -195,8 +195,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md)
 
 ## Credits and licence
 
-Built on [M5Cardputer](https://github.com/m5stack/M5Cardputer), M5Unified and M5GFX (MIT), the Arduino-ESP32 core and PlatformIO. The music tracker is adapted from [Cardputer-Adv-Tracker](https://github.com/qwertyuu/Cardputer-Adv-Tracker) (MIT). Rizzler's artwork was supplied by the project owner, who generated it with ChatGPT. The animated mockup was also supplied by the owner; where its device picture came from is not recorded yet. Full list and caveats: [CREDITS.md](CREDITS.md).
+**Code: [MIT](LICENSE).** That covers the original code, tests, tools and documentation text. It does **not** cover Rizzler's artwork or anything that shows it (the README mockup, social preview and the screen captures in `docs/media/`), which was generated with ChatGPT image generation and has no reuse licence yet: please ask before reusing it. Third-party code keeps its own licence. The exact scope and the provenance of every image are in [CREDITS.md](CREDITS.md).
 
-**Licence: not chosen yet.** Until a licence file is added, all rights are reserved by the author, so please ask before reusing the code or art. M5Stack is a trademark of its owner; this project is unaffiliated.
+Built on [M5Cardputer](https://github.com/m5stack/M5Cardputer), M5Unified and M5GFX (MIT), the Arduino-ESP32 core (LGPL-2.1) and PlatformIO. The music tracker is adapted from [Cardputer-Adv-Tracker](https://github.com/qwertyuu/Cardputer-Adv-Tracker) (MIT). Not affiliated with or endorsed by M5Stack.
 
 <p align="center"><b>If this little menace earned a place in your pocket, give the repo a star.</b></p>

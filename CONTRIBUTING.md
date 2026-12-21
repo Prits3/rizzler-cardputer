@@ -39,7 +39,7 @@ python3 -m venv .venv && .venv/bin/pip install pyserial pillow
 Opening the serial port resets the board; the scripts keep one connection open on purpose.
 
 ## Licence
-No licence has been chosen yet (see [CREDITS.md](CREDITS.md)). By contributing you agree your work can be released under the licence the maintainer picks; if that is a problem, say so in the pull request.
+The original code is MIT ([LICENSE](LICENSE)). By contributing code, tests or documentation you agree it is released under the same licence, and you confirm it is yours to give (or clearly identify the third-party material and its licence). The Rizzler artwork is not MIT; see [CREDITS.md](CREDITS.md). Do not add images or text you did not make or have the right to share, and do not copy manufacturer product photos or other people's artwork.
 
 ## Conduct
 Be kind and assume good faith. Help newcomers. Harassment and spoiling other people's puzzles on purpose are not welcome.
