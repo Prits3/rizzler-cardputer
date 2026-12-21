@@ -128,16 +128,16 @@ void test_level1_hidden_files_full_playthrough() {
 void test_level2_permissions_full_playthrough() {
   Mission m(L2());
   m.run("cd home/guest");
-  TEST_ASSERT_TRUE(has(m.run("cat ticket.txt"), "+Objective 1/4"));
+  TEST_ASSERT_TRUE(has(m.run("cat ticket.txt"), "+Objective 1/3"));
   m.run("cd /srv/finance");
   auto denied = m.run("cat report.txt");
   TEST_ASSERT_TRUE(has(denied, "permission denied"));
-  TEST_ASSERT_TRUE(has(denied, "+Objective 2/4"));
+  TEST_ASSERT_FALSE(has(denied, "+Objective"));  // seeing permission denied is part of the story, not a task
   TEST_ASSERT_FALSE(has(denied, "FLAG{"));
   auto lng = m.run("ls -l");
   TEST_ASSERT_TRUE(has(lng, "----------"));
   TEST_ASSERT_TRUE(has(lng, "report.txt"));
-  TEST_ASSERT_TRUE(has(lng, "+Objective 3/4"));
+  TEST_ASSERT_TRUE(has(lng, "+Objective 2/3"));
   // root-owned file: cannot be read and chmod is refused
   m.run("cd /srv/payroll");
   TEST_ASSERT_TRUE(has(m.run("cat salaries.csv"), "permission denied"));
@@ -145,7 +145,7 @@ void test_level2_permissions_full_playthrough() {
   TEST_ASSERT_TRUE(has(m.run("cat salaries.csv"), "permission denied"));
   m.run("cd /srv/finance");
   TEST_ASSERT_TRUE(has(m.run("ls -l"), "----------"));  // still locked
-  TEST_ASSERT_TRUE(has(m.run("chmod +r report.txt"), "+Objective 4/4"));
+  TEST_ASSERT_TRUE(has(m.run("chmod +r report.txt"), "+Objective 3/3"));
   TEST_ASSERT_TRUE(has(m.run("ls -l"), "-rw-r--r--"));
   TEST_ASSERT_TRUE(has(m.run("cat report.txt"), "FLAG{chmod_is_your_friend}"));
   TEST_ASSERT_TRUE(has(m.run("flag FLAG{chmod_is_your_friend}"), "FLAG ACCEPTED"));
@@ -155,9 +155,9 @@ void test_level2_permissions_full_playthrough() {
 
 void test_level3_night_shift_flag_and_debrief() {
   Mission m(L3());
-  for (const char *c : {"cat alerts/alert_0251.txt", "msg 1", "msg 2", "cat endpoint/mara_pc.txt", "cat logs/vpn.log", "cat logs/fileserver.log"}) m.run(c);
-  TEST_ASSERT_EQUAL_INT(6, m.clueCount());
-  TEST_ASSERT_EQUAL_UINT32(6, (uint32_t)m.takeAnnouncements().size());
+  for (const char *c : {"cat alerts/alert_0251.txt", "msg 1", "cat endpoint/mara_pc.txt", "cat logs/fileserver.log"}) m.run(c);
+  TEST_ASSERT_EQUAL_INT(4, m.clueCount());
+  TEST_ASSERT_EQUAL_UINT32(4, (uint32_t)m.takeAnnouncements().size());
   TEST_ASSERT_TRUE(has(m.evidenceBoard(), "Find the flag"));
   m.run("cd endpoint");
   TEST_ASSERT_FALSE(has(m.run("ls"), ".syncstate"));
@@ -194,16 +194,21 @@ void test_correct_wrong_and_malformed_flags() {
   TEST_ASSERT_TRUE(has(bad, "Wrong flag"));
   TEST_ASSERT_TRUE(m.takeFlagOutcome() == FlagOutcome::Wrong);
   TEST_ASSERT_EQUAL_UINT32(1, m.wrongFlags());
-  TEST_ASSERT_TRUE(has(m.run("flag FLAG{DOTFILES_ARE_NOT_SECRET}"), "case-sensitive"));
-  TEST_ASSERT_EQUAL_UINT32(2, m.wrongFlags());
+  TEST_ASSERT_EQUAL_UINT32(1, m.wrongFlags());
   TEST_ASSERT_FALSE(m.captured());
+  {  // capital letters do not matter: the small keyboard makes them awkward
+    Mission c(L1());
+    TEST_ASSERT_TRUE(has(c.run("flag flag{DOTFILES_ARE_NOT_SECRET}"), "FLAG ACCEPTED"));
+    TEST_ASSERT_TRUE(c.captured());
+    TEST_ASSERT_EQUAL_UINT32(0, c.wrongFlags());
+  }
   // formatting mistakes are explained and are not counted as wrong guesses
   TEST_ASSERT_TRUE(has(m.run("flag"), "usage"));
   TEST_ASSERT_TRUE(m.takeFlagOutcome() == FlagOutcome::BadFormat);
   TEST_ASSERT_TRUE(has(m.run("flag FLAG{unclosed"), "not a complete flag"));
   TEST_ASSERT_TRUE(m.takeFlagOutcome() == FlagOutcome::BadFormat);
   TEST_ASSERT_TRUE(has(m.run("flag FLAG{}"), "not a complete flag"));
-  TEST_ASSERT_EQUAL_UINT32(2, m.wrongFlags());
+  TEST_ASSERT_EQUAL_UINT32(1, m.wrongFlags());
   TEST_ASSERT_FALSE(m.captured());
   TEST_ASSERT_TRUE(has(m.run("flag   FLAG{dotfiles_are_not_secret}  "), "FLAG ACCEPTED"));  // spaces around it are fine
   TEST_ASSERT_TRUE(m.takeFlagOutcome() == FlagOutcome::Accepted);
@@ -277,7 +282,7 @@ void test_hints_are_progressive_requested_only_and_capped() {
   m.run("ls");
   TEST_ASSERT_EQUAL_INT(0, m.hintsUsed());  // nothing is charged unless asked
   auto h1 = m.run("hint");
-  TEST_ASSERT_TRUE(has(h1, "Hint 1 (-5 pts)"));
+  TEST_ASSERT_TRUE(has(h1, "Hint 1 (free)"));
   TEST_ASSERT_TRUE(has(h1, L1().clues[0].hint[0]));
   auto h2 = m.run("hint");
   TEST_ASSERT_TRUE(has(h2, L1().clues[0].hint[1]));  // same objective, more specific
@@ -287,7 +292,7 @@ void test_hints_are_progressive_requested_only_and_capped() {
   TEST_ASSERT_TRUE(has(m.run("hint"), L1().clues[0].hint[2]));  // the ladder stops at its last rung
   TEST_ASSERT_EQUAL_INT(5, m.hintsUsed());
   TEST_ASSERT_EQUAL_INT(3, m.hintsCharged());
-  TEST_ASSERT_EQUAL_INT(15, m.score().hintPenalty);
+  TEST_ASSERT_EQUAL_INT(0, m.score().hintPenalty);  // hints are free
   m.run("cd home");
   m.run("cat notes.txt");  // objective 1 done: the next hint moves on to objective 2, starting at its first rung
   TEST_ASSERT_TRUE(has(m.run("hint"), L1().clues[1].hint[0]));
@@ -332,8 +337,8 @@ void test_scoring_rules() {
   Mission hinted(L1());
   for (int i = 0; i < 6; i++) hinted.run("hint");
   hinted.run("flag FLAG{dotfiles_are_not_secret}");
-  TEST_ASSERT_EQUAL_INT(15, hinted.score().hintPenalty);
-  TEST_ASSERT_EQUAL_INT(64 - 15, hinted.score().total);
+  TEST_ASSERT_EQUAL_INT(0, hinted.score().hintPenalty);  // asking for help never costs points
+  TEST_ASSERT_EQUAL_INT(64, hinted.score().total);
   Mission floor(L2());
   for (int i = 0; i < 3; i++) floor.run("hint");
   TEST_ASSERT_EQUAL_INT(0, floor.score().total);  // never negative

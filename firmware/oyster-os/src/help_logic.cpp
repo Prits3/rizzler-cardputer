@@ -24,7 +24,7 @@ static const Topic TOPICS[] = {
     {"cd pwd folder directory navigate path", "cd name enters a folder, cd .. goes up, cd alone goes to the top, pwd shows where you are. The prompt also shows the folder."},
     {"tab complete completion history recall arrow", "Tab completes file and command names. Fn+; and Fn+. recall earlier commands. Both save a lot of typing on this keyboard."},
     {"goals objectives objective progress todo", "Type goals in the terminal to see the level's objectives and which are done. Finishing them adds points before you capture the flag."},
-    {"score points rank penalty speed stars", "A level is worth 100: flag, objectives, speed, and a debrief on level 3. Each hint costs 5 (three are charged). S 90+, A 75+, B 55+."},
+    {"score points rank penalty speed stars", "A level is worth 100: flag, objectives, speed, and a debrief on level 3. Hints are free. S 90+, A 75+, B 55+."},
     {"unlock unlocked locked levels next replay", "Capture a level's flag to unlock the next. Replaying earns points only if you beat your best score."},
     {"debrief quiz bonus questions submit", "After the level 3 flag, the debrief is 4 questions worth 6 bonus points each. Answer with submit in the terminal. You can retry."},
     {"restart retry again stuck-level", "Open the level and choose Restart level. It resets that level's progress and timer, and keeps your best score."},

@@ -4,7 +4,8 @@
 
 #include "ui.h"
 
-void runHome();           // never returns: the home screen with Rizzler
+void runHome();           // never returns: the menu with Rizzler. The G0 button (or boot) shows the welcome screen first.
+void runWelcome();        // floating Rizzler + "Welcome to Rizzler"; any key continues to the menu
 void runRizzlerPanel();
 void runHelp();           // controls guide (Rizzler gets curious)
 void runMissions();       // Cyber Escape Room (entirely offline fiction)
@@ -19,4 +20,4 @@ void runDeviceInfo();
 void requestWifiSetup(bool force);  // ask for Wi-Fi details only when a tool needs them; returns after saving or cancelling
 bool wifiSetupFlow();               // enter name + password; true if saved
 void runChat();                     // app_chat.cpp: Ask Oyster (offline helper, fixed answers, labelled not AI)
-String missionChatHint();           // app_missions.cpp: one progressive hint for the level in play (costs points like `hint`)
+String missionChatHint();           // app_missions.cpp: one progressive hint for the level in play (free, like `hint`)

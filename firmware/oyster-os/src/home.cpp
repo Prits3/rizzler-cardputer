@@ -1,6 +1,7 @@
 // Home screen, Rizzler's panel and the controls guide.
 #include <M5Cardputer.h>
 
+#include <math.h>
 #include <string>
 #include <vector>
 
@@ -53,6 +54,70 @@ void drawHome(int sel) {
 
 }  // namespace
 
+
+// ---- welcome screen ----------------------------------------------------------------------------------------------------------------
+// Boot lands here, and so does the G0 button (top of the case) from any screen. Rizzler floats, the greeting types itself out,
+// and any key continues to the menu. Opt still goes straight to the menu.
+
+namespace {
+void drawWelcome(uint32_t t) {
+  ui::cv.fillScreen(ui::BG);
+  const float ph = (float)t * (2.0f * 3.14159265f / 2400.0f);   // one float cycle every 2.4 s
+  const float lift = sinf(ph);                                   // -1 (low) .. 1 (high)
+  const int y = 5 - (int)lroundf(lift * 4.0f);
+  // twinkling stars behind her
+  static const int16_t SX[6] = {20, 52, 196, 220, 36, 208}, SY[6] = {18, 52, 22, 58, 84, 90};
+  for (int i = 0; i < 6; i++) {
+    float tw = sinf((float)t * 0.004f + (float)i * 1.7f);
+    if (tw > 0.2f) {
+      uint16_t c = tw > 0.7f ? ui::ACC : ui::GAME;
+      ui::cv.drawFastHLine(SX[i] - 2, SY[i], 5, c);
+      ui::cv.drawFastVLine(SX[i], SY[i] - 2, 5, c);
+    }
+  }
+  // soft shadow: smaller and fainter when she floats up
+  const int sw = 30 + (int)lroundf((1.0f - lift) * 7.0f);
+  ui::cv.fillEllipse(120, 82, sw, 3, ui::ACC_BG);
+  rizzler::draw(ui::cv, (240 - rizzler::PET_W) / 2, y);
+  static const char GREETING[] = "Welcome to Rizzler";
+  const int total = (int)sizeof(GREETING) - 1;
+  int shown = t < 300 ? 0 : (int)((t - 300) / 45);
+  if (shown > total) shown = total;
+  String g = String(GREETING).substring(0, shown);
+  ui::text(12, 90, g, ui::ACC, 2);
+  if (shown == total) ui::text(66, 110, "Offline. No setup needed.", ui::DIM);
+  ui::footer(shown == total ? "Any key: menu   G0: back to this screen" : "");
+  ui::flush();
+}
+}  // namespace
+
+void runWelcome() {
+  ui::setScreen("welcome");
+  ui::takeWelcome();
+  ui::clearHome();
+  ui::Key d;
+  while (ui::pollKey(d)) {}  // drop whatever the unwinding left in the queue, so it cannot dismiss this screen at once
+  const uint32_t t0 = millis();
+  while (true) {
+    drawWelcome(millis() - t0);
+    rizzler::tick();  // advances her blink / idle frames; the full redraw above shows them
+    ui::Key k;
+    uint32_t frameEnd = millis() + 40;  // ~25 frames a second
+    while ((int32_t)(millis() - frameEnd) < 0) {
+      if (ui::pollKey(k)) {
+        if (k.t == ui::Key::Home && ui::welcomePending()) {  // G0 pressed while already here: stay
+          ui::takeWelcome();
+          ui::clearHome();
+          continue;
+        }
+        ui::clearHome();
+        return;
+      }
+      delay(4);
+    }
+  }
+}
+
 void runHome() {
   static int sel = 0;
   ui::clearHome();
@@ -60,6 +125,12 @@ void runHome() {
   bool dirty = true;
   uint32_t lastPaint = 0, ver = rizzler::speechVersion();
   while (true) {
+    if (ui::welcomePending()) {  // the G0 button was pressed somewhere: every screen has unwound by now
+      runWelcome();
+      ui::clearHome();
+      ui::setScreen("home");
+      dirty = true;
+    }
     uint32_t now = millis();
     uint32_t v = rizzler::speechVersion();
     if (v != ver) { ver = v; dirty = true; }

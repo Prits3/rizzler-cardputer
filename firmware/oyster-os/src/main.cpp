@@ -40,20 +40,9 @@ void setup() {
              storage::sdOk() ? "present" : "none", P.nvsOk ? "ok" : "FAULT");
   devc::logf("battery=%d%% wifi=%s led=%s", ui::batteryPercent(), P.ssid.length() ? "saved (optional)" : "not set (optional)", lights::status());
 
-  // Splash: short, skippable with any key. Nothing waits for a network, host or pairing.
-  ui::setScreen("splash");
-  ui::cv.fillScreen(ui::BG);
-  ui::text(48, 14, "CYBERDECK", ui::ACC, 2);
-  rizzler::draw(ui::cv, 88, 36);
-  ui::text(66, 108, "Offline. No setup needed.", ui::DIM);
-  ui::flush();
-  uint32_t t0 = millis();
-  while (millis() - t0 < 1100) {
-    ui::Key k;
-    if (ui::pollKey(k)) break;
-    if (rizzler::tick()) rizzler::blit(88, 36);
-    delay(8);
-  }
+  // Boot: the RGB LED lights up and the welcome screen (floating Rizzler) waits for any key. Nothing waits for a network, host or pairing.
+  lights::celebrate();  // respects Settings > Victory lights
+  runWelcome();
   ui::clearHome();
 
   if (P.game.points == 0 && P.progress.casesClosed == 0) rizzler::sayText("Hi, I'm Rizzler! Press Enter on Missions.", 9000);  // first run

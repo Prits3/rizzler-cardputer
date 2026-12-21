@@ -240,10 +240,9 @@ Lines Mission::doHint() {
     text = d_->flagHint[flagTier_ < 3 ? flagTier_ : 2];
     if (flagTier_ < 2) flagTier_++;
   }
-  bool charged = hints_ < kMaxHintsCharged;
   hints_++;
   char b[64];
-  std::snprintf(b, sizeof b, "Hint %d (%s):", hints_, charged ? "-5 pts" : "free");
+  std::snprintf(b, sizeof b, "Hint %d (free):", hints_);
   add(o, '>', b);
   add(o, '>', text);
   return o;
@@ -280,7 +279,7 @@ Lines Mission::doFlag(const std::string &arg) {
     flagOutcome_ = FlagOutcome::BadFormat;
     return o;
   }
-  if (inner == want) {
+  if (lower(inner) == lower(want)) {  // capital letters never decide it: the tiny keyboard makes them awkward
     if (captured_) {
       add(o, '+', "Already captured. Same flag, nice.");
       flagOutcome_ = FlagOutcome::Repeat;
@@ -294,8 +293,7 @@ Lines Mission::doFlag(const std::string &arg) {
   }
   wrong_++;
   flagOutcome_ = FlagOutcome::Wrong;
-  if (lower(inner) == lower(want)) add(o, '!', "So close. Flags are case-sensitive.");
-  else add(o, '!', "Wrong flag.");
+  add(o, '!', "Wrong flag. Read the file again.");
   add(o, '#', std::string("Wrong tries so far: ") + std::to_string(wrong_) + " (no penalty)");
   return o;
 }
@@ -410,7 +408,7 @@ Lines Mission::run(const std::string &lineIn) {
     add(out, ' ', "chmod +r <f> make your file readable");
     if (d_->nmsgs > 0) add(out, ' ', "msgs / msg N list and read messages");
     add(out, ' ', "goals        objectives and progress");
-    add(out, ' ', "hint         ask Rizzler (-5 pts each)");
+    add(out, ' ', "hint         ask Rizzler (free)");
     add(out, ' ', "flag FLAG{x} submit what you found");
     if (d_->nqs > 0) add(out, ' ', "submit       debrief quiz after the flag");
     add(out, '#', "Tab completes. Fn+; . = history.");

@@ -47,6 +47,9 @@ bool anyKey(uint32_t ms);
 inline bool isBack(const Key &k) { return k.t == Key::Esc || k.t == Key::Home; }
 bool homePending();             // Home was pressed and has not been consumed by the home screen yet
 void clearHome();
+void pressHomeButton();           // the G0 button on top of the case: unwinds every screen and asks for the welcome screen
+bool welcomePending();            // G0 was pressed and the welcome screen has not been shown yet
+bool takeWelcome();               // returns welcomePending() and clears it
 void injectKey(const Key &k);   // developer console / tests
 void service();                 // called by every key poll: dimming, focus-timer alerts, toast expiry, developer console
 

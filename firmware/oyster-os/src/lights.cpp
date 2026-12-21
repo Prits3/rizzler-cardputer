@@ -12,7 +12,7 @@ bool ok_ = false, active_ = false, tried_ = false;
 uint8_t prevR = 0, prevG = 0, prevB = 0;  // what this firmware last asked the LED to show (the LED cannot be read back)
 uint32_t start_ = 0, lastStep_ = 0, shows_ = 0;
 constexpr uint32_t kDurationMs = 4500, kStepMs = 20;
-constexpr uint8_t kBrightness = 90;  // 0..255 scale applied by the driver; bright enough to see through a case, gentle on the battery
+constexpr uint8_t kBrightness = 130;  // 0..255 scale applied by the driver; bright enough to see through a case, gentle on the battery
 
 void hsv(float h, float s, float v, uint8_t &r, uint8_t &g, uint8_t &b) {
   h = fmodf(h, 360.0f);

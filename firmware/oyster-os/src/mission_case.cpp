@@ -16,7 +16,7 @@ static const CaseFile L1_FILES[] = {
      "Find FLAG{...}, then submit it:\n"
      "  flag FLAG{...}\n"
      "goals = your objectives\n"
-     "hint  = ask Rizzler (costs points)\n"
+     "hint  = ask Rizzler (free)\n"
      "(All of this is fiction.)", FM_OPEN},
     {"/home/notes.txt",
      "INTERN NOTES\n"
@@ -90,8 +90,6 @@ static const CaseClue L2_CLUES[] = {
      {"A ticket may explain it. Look in your home.", "It is ticket.txt in /home/guest.", "Type: cd home/guest  then  cat ticket.txt"}},
     {"List files with their modes", "ls -l shows who may read what", "ls-l", kEvent,
      {"A long listing shows the modes.", "ls takes a dash l option.", "Type: ls -l   (try it in /srv/finance)"}},
-    {"Hit permission denied once", "Saw permission denied", "denied", kEvent,
-     {"Try opening the report and read the answer.", "cat report.txt inside /srv/finance.", "Type: cd /srv/finance  then  cat report.txt"}},
     {"Make report.txt readable", "chmod made report.txt readable", "chmod:/srv/finance/report.txt", kEvent,
      {"You own that file, so you may change it.", "chmod +r gives the owner read access.", "Type: chmod +r report.txt"}},
 };
@@ -224,12 +222,8 @@ static const CaseClue L3_CLUES[] = {
      {"Start with the alert in /alerts.", "It is alert_0251.txt in /alerts.", "Type: cat alerts/alert_0251.txt"}},
     {"Read the fake billing mail", "Fake billing mail, typo'd domain", "billing@dockside-frieght.com", -1,
      {"What landed in Mara's mail before the incident?", "It is message 1.", "Type: msg 1"}},
-    {"Read Mara's note to the helpdesk", "Mara opened the invoice zip", "opened the invoice", -2,
-     {"Did anyone report something odd?", "It is message 2, from mara.lin.", "Type: msg 2"}},
     {"Read the endpoint report", "Hidden task SyncHelper on MARA-PC", "synchelper", 6,
      {"The endpoint report for Mara's PC tells a story.", "It is /endpoint/mara_pc.txt.", "Type: cat endpoint/mara_pc.txt"}},
-    {"Check the VPN log", "VPN login as mara.lin from abroad", "mfa=legacy-skip", 2,
-     {"Who came in through the VPN at an odd hour?", "The VPN log is /logs/vpn.log.", "Type: cat logs/vpn.log"}},
     {"Check the file server log", "fin_export.7z built, then uploaded", "fin_export.7z", 5,
      {"What did the file server do around 02:30?", "The log is /logs/fileserver.log.", "Type: cat logs/fileserver.log"}},
 };

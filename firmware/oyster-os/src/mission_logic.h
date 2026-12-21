@@ -71,7 +71,7 @@ enum class FlagOutcome : uint8_t { None, Accepted, Repeat, Wrong, BadFormat };
 
 class Mission {
  public:
-  static constexpr int kHintCost = 5, kMaxHintsCharged = 3;
+  static constexpr int kHintCost = 0, kMaxHintsCharged = 3;  // hints are free: nobody is punished for asking
 
   explicit Mission(const CaseData &d = level(0)) : d_(&d) { reset(); }
   void reset();

@@ -570,7 +570,7 @@ void levelMenu(int i) {
 
 }  // namespace
 
-// Used by Ask Oyster: one progressive hint for the level the player is on (costs points exactly like typing `hint` in the terminal).
+// Used by Ask Oyster: one progressive hint for the level the player is on (free, exactly like typing `hint` in the terminal).
 String missionChatHint() {
   int lvl = -1;
   if (loadedAny && !M.captured()) lvl = cur;

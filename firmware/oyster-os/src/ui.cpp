@@ -14,7 +14,7 @@ namespace ui {
 
 M5Canvas cv(&M5Cardputer.Display);
 static std::deque<Key> q;
-static bool home_ = false;
+static bool home_ = false, welcome_ = false;
 static char screen_[24] = "boot";
 static uint32_t lastInput_ = 0;
 static bool dimmed_ = false, audioBusy_ = false;
@@ -173,9 +173,18 @@ static void pushKey(Key::Type t, char c = 0) {
   if (q.size() < 16) q.push_back(k);
 }
 
+void pressHomeButton() {
+  noteActivity();
+  rizzler::touch();
+  if (T.active) toastClear();
+  welcome_ = true;
+  pushKey(Key::Home);  // same unwinding as Opt: every screen sees homePending() and leaves (notes are saved first)
+}
+
 static void refill() {
   service();
   M5Cardputer.update();
+  if (M5.BtnA.wasPressed()) pressHomeButton();  // BtnA is the G0 button on top of the case (GPIO0)
   auto &kb = M5Cardputer.Keyboard;
   if (!(kb.isChange() && kb.isPressed())) return;
   auto st = kb.keysState();
@@ -239,6 +248,8 @@ bool anyKey(uint32_t ms) {
 
 bool homePending() { return home_; }
 void clearHome() { home_ = false; }
+bool welcomePending() { return welcome_; }
+bool takeWelcome() { bool w = welcome_; welcome_ = false; return w; }
 
 void service() {
   static bool busy = false;

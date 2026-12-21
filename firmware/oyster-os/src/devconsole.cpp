@@ -75,7 +75,7 @@ static void handle(String cmd) {
   cmd.trim();
   if (!cmd.length()) return;
   if (cmd == "help") {
-    Serial.println("DECK help | state | key <up|down|left|right|enter|esc|back|tab|home> [n] | type <text> | shot | led <r> <g> <b> | win");
+    Serial.println("DECK help | state | key <up|down|left|right|enter|esc|back|tab|home|g0> [n] | type <text> | shot | led <r> <g> <b> | win");
   } else if (cmd == "state") {
     Serial.printf("DECK state screen=%s detail=%s home=%d heap=%u minheap=%u batt=%d mood=%d frame=%d focus=%s talk=%d dim=%d sd=%d flash=%d nvs=%d ssidlen=%u led=%d%d pts=%u radio=%d up=%lu\n", ui::screen(),
                   ui::detail().length() ? ui::detail().c_str() : "-", ui::homePending(), (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap(), ui::batteryPercent(), (int)rizzler::mood(), rizzler::frame(),
@@ -118,6 +118,7 @@ static void handle(String cmd) {
     else if (name == "back") k.t = ui::Key::Back;
     else if (name == "tab") k.t = ui::Key::Tab;
     else if (name == "home") k.t = ui::Key::Home;
+    else if (name == "g0") { for (int i = 0; i < n; i++) ui::pressHomeButton(); Serial.println("DECK ok"); return; }  // same path as the physical G0 button
     else { Serial.println("DECK err unknown key"); return; }
     for (int i = 0; i < n; i++) ui::injectKey(k);
     Serial.println("DECK ok");
