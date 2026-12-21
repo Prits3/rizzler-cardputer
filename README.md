@@ -190,7 +190,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md)
 <details>
 <summary><b>All the docs</b></summary>
 
-[Install](docs/INSTALL.md) · [Recovery](docs/RECOVERY.md) · [Controls](docs/CONTROLS.md) · [The game](docs/GAME.md) · [Create a mission](docs/CREATING_MISSIONS.md) · [Ask Oyster](docs/ASK_OYSTER.md) · [Rizzler](docs/RIZZLER.md) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Spoiler policy](docs/SPOILERS.md) · [Roadmap](docs/ROADMAP.md) · [Demo](docs/DEMO.md)
+[Install](docs/INSTALL.md) · [Recovery](docs/RECOVERY.md) · [Controls](docs/CONTROLS.md) · [The game](docs/GAME.md) · [Create a mission](docs/CREATING_MISSIONS.md) · [Ask Oyster](docs/ASK_OYSTER.md) · [Rizzler](docs/RIZZLER.md) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Spoiler policy](docs/SPOILERS.md) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [Demo](docs/DEMO.md)
 </details>
 
 ## Credits and licence
