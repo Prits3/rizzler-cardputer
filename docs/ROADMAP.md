@@ -1,6 +1,6 @@
 # Roadmap and good first issues
 
-Honest status first: this is a first release (v0.1.0). The list below is intent, not a promise or a schedule.
+Honest status first: this is an early release (v0.1.1). The list below is intent, not a promise or a schedule.
 
 ## Ideas for later (not built)
 - **More levels.** Likely themes: reading a web log, spotting a lookalike domain, a small crypto/encoding puzzle. The engine already supports it ([guide](CREATING_MISSIONS.md)).

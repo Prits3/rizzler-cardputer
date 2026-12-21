@@ -19,7 +19,7 @@ Standalone firmware for the <a href="https://docs.m5stack.com/en/core/Cardputer-
 </p>
 
 <p align="center">
-  <img src="docs/assets/badge-offline.svg" alt="runs 100% offline"> <img src="docs/assets/badge-board.svg" alt="board Cardputer-ADV"> <a href="https://github.com/Prits3/rizzler-cardputer/releases/latest"><img src="docs/assets/badge-release.svg" alt="release v0.1.0"></a> <img src="docs/assets/badge-tests.svg" alt="tests: 76 host unit tests and 91 of 91 device checks"> <a href="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml"><img src="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="docs/assets/badge-offline.svg" alt="runs 100% offline"> <img src="docs/assets/badge-board.svg" alt="board Cardputer-ADV"> <a href="https://github.com/Prits3/rizzler-cardputer/releases/latest"><img src="docs/assets/badge-release.svg" alt="release v0.1.1"></a> <img src="docs/assets/badge-tests.svg" alt="tests: 76 host unit tests and 91 of 91 device checks"> <a href="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml"><img src="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 </p>
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
