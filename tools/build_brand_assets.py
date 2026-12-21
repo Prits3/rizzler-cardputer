@@ -157,7 +157,7 @@ def make_social(frame_path):
         dr.rounded_rectangle((x, 500, x + tw_ + 28, 544), 22, outline=c, width=2)
         dr.text((x + 14, 508), t, font=f_small, fill=c)
         x += tw_ + 44
-    dr.text((sx, H - 40), "illustration", font=font(mono, 16), fill=(120, 130, 175))
+    dr.text((sx, H - 40), "product mockup", font=font(mono, 16), fill=(120, 130, 175))
     bg.convert("RGB").save(os.path.join(OUT, "social-preview.png"), optimize=True)
 
 

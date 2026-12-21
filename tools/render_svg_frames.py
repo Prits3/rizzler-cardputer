@@ -30,10 +30,11 @@ def main():
     ap.add_argument("--step", type=float, default=0.5)
     ap.add_argument("--length", type=float, default=10.0)
     ap.add_argument("--width", type=int, default=960)
+    ap.add_argument("--svg", default=SVG, help="SVG to render (default: the README mockup)")
     ap.add_argument("--times", help="comma separated seconds, overrides step/length")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    svg = open(SVG, encoding="utf-8").read()
+    svg = open(a.svg, encoding="utf-8").read()
     height = round(a.width * 632 / 960)
     times = ([float(t) for t in a.times.split(",")] if a.times
              else [i * a.step for i in range(int(a.length / a.step))])

@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="docs/assets/rizzler-cardputer.svg" width="720" alt="Animated product mockup: a stylised keyboard deck where Rizzler the ghost-cat blinks, fades out, and the screen types 'Welcome to my project.'">
+  <img src="docs/assets/rizzler-cardputer.svg" width="720" alt="Animated product mockup: a Cardputer-ADV where Rizzler the ghost-cat blinks, fades out, and the screen types 'Welcome to my project.'">
 </p>
-<p align="center"><sub><b>Animated product mockup</b> (an original stylised illustration, not a photo of the device and not a real screen recording; the screen text is made up). Real screens are <a href="#capture">further down</a>. No animation in your viewer? <a href="docs/assets/rizzler-cardputer.gif">GIF version</a>.</sub></p>
+<p align="center"><sub><b>Animated product mockup</b> (an illustration, not a photo and not a real screen recording; the screen text is made up). Real screens are <a href="#capture">further down</a>. No animation in your viewer? <a href="docs/assets/rizzler-cardputer.gif">GIF version</a>.</sub></p>
 
 <h1 align="center">RIZZLER 💜⚡</h1>
 <h3 align="center">Tiny keyboard. Big attitude. Flags to capture.</h3>
@@ -195,7 +195,9 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md)
 
 ## Credits and licence
 
-**Code: [MIT](LICENSE)**, covering the original code, tests, tools and documentation text. **Rizzler's artwork and animation, and the images that show her: [CC BY 4.0](assets/rizzler/CC-BY-4.0.txt)**, to the extent the owner holds rights in them. They were generated with ChatGPT image generation, so the owner makes no claim that copyright subsists in them or that nobody else has rights in them. Credit wording: [assets/rizzler/NOTICE.md](assets/rizzler/NOTICE.md). Third-party code and trademarks keep their own terms, and the earlier reference-based device picture in git history is not licensed. Provenance and the full scope: [CREDITS.md](CREDITS.md).
+**Code: [MIT](LICENSE)**, covering the original code, tests, tools and documentation text. **Rizzler's artwork and animation (`assets/rizzler/`) and the screen captures in `docs/media/`: [CC BY 4.0](assets/rizzler/CC-BY-4.0.txt)**, to the extent the owner holds rights in them. They were generated with ChatGPT image generation, so the owner makes no claim that copyright subsists in them or that nobody else has rights in them. Credit wording: [assets/rizzler/NOTICE.md](assets/rizzler/NOTICE.md).
+
+**The animated mockup at the top** (and its GIF and the social preview) contains a device picture that was generated with ChatGPT using an M5Stack product image as a visual reference. It is **not cleared for redistribution**, so those three files are not licensed under MIT or CC BY; please do not reuse them. An original stylised drawing is available as [docs/assets/rizzler-cardputer-stylised.svg](docs/assets/rizzler-cardputer-stylised.svg). Third-party code and trademarks keep their own terms. Provenance and the full scope: [CREDITS.md](CREDITS.md).
 
 Built on [M5Cardputer](https://github.com/m5stack/M5Cardputer), M5Unified and M5GFX (MIT), the Arduino-ESP32 core (LGPL-2.1) and PlatformIO. The music tracker is adapted from [Cardputer-Adv-Tracker](https://github.com/qwertyuu/Cardputer-Adv-Tracker) (MIT). Not affiliated with or endorsed by M5Stack.
 

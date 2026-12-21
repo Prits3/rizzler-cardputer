@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Redraw the device in docs/assets/rizzler-cardputer.svg as an original vector illustration.
+"""Draw an original, stylised vector device into a copy of the animated mockup.
 
 The animated README mockup had a photographic device picture that was generated using a
 manufacturer product image as a visual reference. That is not cleared for redistribution, so this
@@ -8,13 +8,15 @@ layer (between the `device:start` / `device:end` markers, or the original embedd
 time it runs) and the <desc>. Rizzler's sprites, the screen layout and the typing animation are
 left exactly as they were.
 
-  python3 tools/build_mockup_svg.py
+  python3 tools/build_mockup_svg.py     # reads rizzler-cardputer.svg, writes rizzler-cardputer-stylised.svg
 
 Idempotent: running it again regenerates the same device layer.
 """
 import os, re
 
-SVG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "assets", "rizzler-cardputer.svg")
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "assets")
+SVG = os.path.join(ASSETS, "rizzler-cardputer.svg")
+OUT = os.path.join(ASSETS, "rizzler-cardputer-stylised.svg")
 NAVY, LAV, MINT, INK = "#0b1020", "#c4a5ff", "#8cf5c8", "#e9edff"
 KEY, KEY_EDGE = "#2b2547", "#4a4278"
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
@@ -84,8 +86,8 @@ def main():
     s = re.sub(r'<desc id="description">.*?</desc>',
                '<desc id="description">An original, stylised vector illustration of a pocket keyboard deck on a transparent background. Rizzler the ghost-cat blinks and floats, fades away, and the screen types "Welcome to my project." The device stays still. Ten-second looping product mockup; drawn with SVG shapes plus embedded Rizzler sprites, SVG text and animation. No scripts or external dependencies.</desc>',
                s, flags=re.S)
-    open(SVG, "w", encoding="utf-8").write(s)
-    print("wrote", SVG, len(s), "bytes")
+    open(OUT, "w", encoding="utf-8").write(s)
+    print("wrote", OUT, len(s), "bytes")
 
 
 if __name__ == "__main__":
