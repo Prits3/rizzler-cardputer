@@ -8,6 +8,8 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SKIP = {".git", ".venv", "references", "launch", "dist", ".pio", "node_modules"}
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+HTML = re.compile(r"""(?:href|src)=["']([^"']+)["']""")  # raw HTML in the README (images, anchors, links)
+HTML_ID = re.compile(r"""<a\s+(?:id|name)=["']([^"']+)["']""")
 
 
 def anchors(path):
@@ -18,6 +20,7 @@ def anchors(path):
             if m:
                 a = re.sub(r"[^\w\s-]", "", m.group(1).strip().lower()).replace(" ", "-")
                 out.add(a)
+            out.update(HTML_ID.findall(line))
     except OSError:
         pass
     return out
@@ -32,7 +35,7 @@ for dp, dns, fns in os.walk(ROOT):
         p = os.path.join(dp, fn)
         text = open(p, encoding="utf-8").read()
         text = re.sub(r"```.*?```", "", text, flags=re.S)  # code blocks hold example text, not links
-        for target in LINK.findall(text):
+        for target in LINK.findall(text) + HTML.findall(text):
             if target.startswith(("http://", "https://", "mailto:")):
                 external.add(target)
                 continue
@@ -41,7 +44,7 @@ for dp, dns, fns in os.walk(ROOT):
             checked += 1
             if not os.path.exists(dest):
                 bad.append(f"{os.path.relpath(p, ROOT)}: missing {target}")
-            elif frag and dest.endswith(".md") and frag.lower() not in anchors(dest):
+            elif frag and dest.endswith(".md") and not ({frag, frag.lower()} & anchors(dest)):
                 bad.append(f"{os.path.relpath(p, ROOT)}: no anchor #{frag} in {os.path.relpath(dest, ROOT)}")
 print(f"checked {checked} relative links in markdown files; {len(external)} distinct external links (not fetched)")
 for b in bad:

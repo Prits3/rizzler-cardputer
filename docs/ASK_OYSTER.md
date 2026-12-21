@@ -20,4 +20,4 @@ Type, `Enter` asks. `;` `.` (or `Fn` arrows) scroll, `Tab` clears, `Esc` clears 
 Host tests cover every topic (length, no flag ever revealed, each topic reachable by its main keyword, small talk, no claim of a live link). On the device the smoke script checks the OFFLINE header, that the Wi-Fi radio stays off (`radio=0` in the console state), answers and hints, and that leaving returns to the same level state.
 
 ## History
-An earlier build could link to a laptop companion for live answers. That code, its pairing screens and stored secrets were removed; the boot code also erases any link data an older build left in the device's storage. The laptop companion in `companion/` is not part of this product.
+An earlier build could link to a laptop companion for live answers. That code, its pairing screens and stored secrets were removed; the boot code also erases any link data an older build left in the device's storage. The laptop companion no longer exists in the repository (it survives only in the maintainer's local history).

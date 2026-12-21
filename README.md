@@ -1,41 +1,100 @@
-# Rizzler CYBERDECK
+<p align="center">
+  <img src="docs/assets/rizzler-cardputer.svg" width="720" alt="Animated product mockup: a Cardputer-ADV where Rizzler the ghost-cat blinks, fades out, and the screen types 'Welcome to my project.'">
+</p>
+<p align="center"><sub><b>Animated product mockup</b> (an illustration, not a photo and not a real screen recording; the screen text is made up). Real screens are <a href="#capture">further down</a>. No animation in your viewer? <a href="docs/assets/rizzler-cardputer.gif">GIF version</a>.</sub></p>
 
-**A pocket CTF for the M5Stack Cardputer-ADV: solve three offline hacking puzzles in a tiny fake terminal while Rizzler, a purple ghost-cat, judges you.**
+<h1 align="center">RIZZLER 💜⚡</h1>
+<h3 align="center">Tiny keyboard. Big attitude. Flags to capture.</h3>
 
-![Rizzler CYBERDECK: home screen, pocket terminal, victory screen and the offline helper](docs/media/hero.png)
+<p align="center">
+An offline pocket cyberdeck with playable CTF missions, useful tools, and a ghost-cat who absolutely thinks she's in charge.<br>
+Standalone firmware for the <a href="https://docs.m5stack.com/en/core/Cardputer-Adv">M5Stack Cardputer-ADV</a>. No Wi-Fi, no cloud, no laptop. <b>Your next rabbit hole fits in your pocket.</b>
+</p>
 
-<sub>Framebuffer captures from a real Cardputer-ADV, stitched together. Not photos of the LCD. [How they were made](docs/DEMO.md).</sub>
+<p align="center">
+  <a href="#install"><b>▶ Install</b></a> ·
+  <a href="#capture"><b>🎮 Explore missions</b></a> ·
+  <a href="#rizzler"><b>🐾 Meet Rizzler</b></a> ·
+  <a href="#contribute"><b>🛠 Contribute</b></a>
+</p>
 
-![Platform](https://img.shields.io/badge/ESP32--S3-Cardputer--ADV-5b8def) ![Offline](https://img.shields.io/badge/runs-100%25%20offline-2ea44f) ![Release](https://img.shields.io/badge/release-v0.1.0-orange) [![CI](https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml/badge.svg)](https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml)
+<p align="center">
+  <img src="docs/assets/badge-offline.svg" alt="runs 100% offline"> <img src="docs/assets/badge-board.svg" alt="board Cardputer-ADV"> <a href="https://github.com/Prits3/rizzler-cardputer/releases/tag/v0.1.0"><img src="docs/assets/badge-release.svg" alt="release v0.1.0"></a> <img src="docs/assets/badge-tests.svg" alt="tests: 76 host unit tests and 91 of 91 device checks"> <a href="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml"><img src="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+</p>
 
-**Why you might want it**
-- **A real puzzle in your pocket.** Three short levels (about 3, 4 and 6 minutes) teach hidden files, file permissions and log reading by making you do them. No account, no Wi-Fi, no laptop.
-- **It has a personality.** Rizzler reacts to what you find, nudges you when you ask, and throws a proper YAYYY! celebration when you capture a flag.
-- **It is a whole little device.** Besides the game: notes and checklists, a focus timer, Wi-Fi survey tools and a music tracker, on a 240x135 screen and a tiny QWERTY keyboard.
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
-[Demo](docs/DEMO.md) · [Install](docs/INSTALL.md) · [Controls](docs/CONTROLS.md) · [Documentation](#documentation) · [Contribute](CONTRIBUTING.md)
+<a id="capture"></a>
+## 🎮 Capture flags. Collect bragging rights.
 
-## What is in it
+Three short missions run inside a tiny fake terminal on the deck. You look around, read what you find, and submit a `FLAG{...}`. Hints are there if you ask, and they cost points.
 
-| | Feature | State |
-|---|---|---|
-| Game | Three CTF levels: *Lost Password* (hidden files), *Locked Drawer* (permissions, `chmod`), *Night Shift* (logs, mail, a hidden locked file, plus a four-question debrief) | Available |
-| Game | Local flag checking, progressive hints (5 points each, three are charged), a score out of 100, ranks S/A/B/C, levels that unlock in order, progress that survives power-off | Available |
-| Game | Victory screen with confetti, a jingle and a colour show on the RGB LED | Available. The sound and the LED light through the case are [not yet verified by a human](docs/VERIFICATION.md) |
-| Rizzler | Idle, curious, happy and sleepy moods, short reactions, eight milestones, a chatter level you control | Available |
-| Ask Oyster | An **offline helper with predefined answers**: 60+ hand-written topics about the game and cyber basics, plus game hints. A fixed list, not an AI chatbot, and it says so on screen | Available |
-| Tools | Wi-Fi survey (listens only), connectivity check (optional), device info, music tracker | Available |
-| Notes | Notes and checklists on microSD or internal flash | Available. The microSD path is untested: no card was available |
-| Focus | Timer and stopwatch that keep running on other screens | Available |
-| More levels, mission packs loaded from microSD | | Planned: see the [roadmap](docs/ROADMAP.md) |
+<table>
+<tr>
+<td><img src="docs/assets/card-ctf.svg" width="270" alt="CTF missions: 3 offline levels in a fake terminal. Hidden files, chmod, logs."></td>
+<td><img src="docs/assets/card-rizzler.svg" width="270" alt="Rizzler: a ghost-cat with moods and opinions. No feeding schedule."></td>
+<td><img src="docs/assets/card-oyster.svg" width="270" alt="Ask Oyster: 68 predefined offline answers. Not an AI, and it says so on screen."></td>
+</tr>
+<tr>
+<td><img src="docs/assets/card-tools.svg" width="270" alt="Pocket tools: Wi-Fi survey, music tracker, device info. The radio is on only while a tool is open."></td>
+<td><img src="docs/assets/card-notes.svg" width="270" alt="Notes and checklists saved on the deck. The microSD path is untested."></td>
+<td><img src="docs/assets/card-focus.svg" width="270" alt="Focus timer and stopwatch that keep running on other screens."></td>
+</tr>
+</table>
 
-Everything in the game is fiction. The terminal is a small simulator: no command can touch the device, a network or a real file.
+**What a run looks like** (spoiler-free; levels two and three keep their secrets, see the [spoiler policy](docs/SPOILERS.md)):
 
-## Hardware and install
+1. Power on. Rizzler says hi. Press `Enter` on **Missions**, then on **Lost Password**.
+2. Read the briefing. You land at a prompt, `rookie:/home$`. Type `help` to see what you can use.
+3. Look around: `ls` lists, `cd` moves, `cat` reads. Notice what a plain listing does *not* show you.
+4. `goals` shows what is left. `hint` helps, for 5 points a nudge (three are charged), so look harder first.
+5. Found something shaped like `FLAG{...}`? Submit it with `flag FLAG{...}`. Wrong tries are free.
 
-**You need:** an [M5Stack Cardputer-ADV](https://docs.m5stack.com/en/core/Cardputer-Adv) and a USB-C data cable. A microSD card is optional (notes only). The original Cardputer is **untested**.
+**Flag accepted. Ego upgraded.** A captured flag gets a full-screen YAYYY!, confetti, a bouncing happy Rizzler and a points count-up. Each level scores out of 100 and earns a rank (S, A, B or C), levels unlock in order, and replays only pay the improvement. Progress survives power-off.
 
-The path that has been tested end to end (needs Python 3):
+<details>
+<summary><b>Real screens</b> (framebuffer captures from a real Cardputer-ADV, not photos of the LCD)</summary>
+<br>
+<table>
+<tr>
+<td align="center"><img src="docs/media/frames/01_home.png" width="230" alt="Home screen with the menu and Rizzler saying hi"><br><sub>Home</sub></td>
+<td align="center"><img src="docs/media/frames/07_victory_b.png" width="230" alt="The YAYYY! victory screen: level 1 cleared, +95 points, rank S"><br><sub>Flag captured</sub></td>
+<td align="center"><img src="docs/media/frames/09_ask_oyster.png" width="230" alt="Ask Oyster answering a question about phishing, labelled offline, not AI"><br><sub>Ask Oyster</sub></td>
+<td align="center"><img src="docs/media/frames/10_rizzler.png" width="230" alt="Rizzler's panel with mood, counters and milestones"><br><sub>Rizzler's panel</sub></td>
+</tr>
+</table>
+More: <a href="docs/media/demo.gif">demo slideshow</a> · <a href="docs/DEMO.md">how these were captured</a>
+</details>
+
+**The lights and the jingle, honestly.** The victory screen is verified in framebuffer captures. The short melody and a colour show on the board's single RGB LED are implemented, and the firmware reports them running, but **nobody has heard the jingle or seen the LED through the case yet** (the pixel is inside it). Details in [Tested, with receipts](#tested).
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+<a id="rizzler"></a>
+## 🐾 Meet your pocket menace
+
+Rizzler is a purple ghost-cat who lives on the home screen. She blinks, gets curious when you open the controls guide, cheers when you find something, and falls asleep after a minute of silence. Any key wakes her.
+
+- **Reactions, not nagging.** She comments on discoveries and wrong flags, and celebrates every captured flag. Mission hints only appear when *you* ask.
+- **Chatty, Quiet or Silent.** Press `T` in her panel, or use Settings.
+- **Milestones.** Eight of them: first flag, an S rank, a level without hints, all three levels, and a few more.
+- **No feeding schedule. She has other priorities.** Nothing happens to her while you are away.
+
+<a id="oyster"></a>
+## 🦪 Ask Oyster. Keep exploring.
+
+Ask Oyster is a **helper that works entirely on the deck, using predefined answers**. It matches your question against 68 short, hand-written topics (the game, hidden files, permissions, phishing, passwords, DNS, SQL injection and so on) and replies with the closest one. Say "hint" or "I'm stuck" and you get the next hint for the level you are playing.
+
+It is **not an AI chatbot**. It cannot answer what is not in its list; it says so, and offers `topics`. The header reads OFFLINE and every answer is labelled "Oyster (offline, not AI)". The firmware contains no network code for it. See [docs/ASK_OYSTER.md](docs/ASK_OYSTER.md).
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+<a id="install"></a>
+## ⚡ Flash it. Wake the cat.
+
+**You need:** an [M5Stack Cardputer-ADV](https://docs.m5stack.com/en/core/Cardputer-Adv), a USB-C *data* cable, and Python 3. A microSD card is optional (notes only). The original Cardputer is **untested**.
+
+**The path that has been tested end to end:** build from source and upload.
 
 ```bash
 git clone https://github.com/Prits3/rizzler-cardputer.git
@@ -44,71 +103,100 @@ python3 -m venv .venv && .venv/bin/pip install platformio
 .venv/bin/pio run -e cardputer-adv -t upload --upload-port <port>
 ```
 
-`<port>` is `/dev/cu.usbmodem…` on macOS, `/dev/ttyACM0` on Linux, `COM5` or similar on Windows. [docs/INSTALL.md](docs/INSTALL.md) also covers a prebuilt image with checksums, how to
-**back up the factory firmware first**, and how to [get back to it](docs/RECOVERY.md). The folder is still called `oyster-os` from an earlier name; the firmware is Rizzler CYBERDECK.
+`<port>` is `/dev/cu.usbmodem…` on macOS, `/dev/ttyACM0` on Linux, `COM5` or similar on Windows. The first build downloads the toolchain, so it needs internet once.
+The folder is still named `oyster-os` from an earlier name; the firmware is Rizzler CYBERDECK.
 
-## Play your first mission
+**Prebuilt image:** the [v0.1.0 release](https://github.com/Prits3/rizzler-cardputer/releases/tag/v0.1.0) has a merged image and checksums. It is checked byte for byte against the build outputs, but **flashing that file to a board has not been tested yet**. Steps are in [docs/INSTALL.md](docs/INSTALL.md#option-b-prebuilt-image-not-yet-flash-tested-by-the-maintainer).
 
-1. Power on. Rizzler says hi. Press `Enter` on **Missions**, then on **Lost Password**.
-2. Read the briefing. You land at a prompt, `rookie:/home$`. Type `help` to see the commands you have.
-3. Look around: `ls` lists, `cd` moves, `cat` reads. Notice what a plain listing does *not* show you.
-4. Type `goals` at any time to see what is left. Stuck? `hint` costs 5 points, so look harder first.
-5. When you find something that looks like `FLAG{...}`, submit it: `flag FLAG{...}`. Wrong tries cost nothing.
+<details>
+<summary><b>Back up the factory firmware first (one minute, recommended)</b></summary>
 
-Levels two and three are harder, and their answers are not in this README. Please keep it that way: see the [spoiler policy](docs/SPOILERS.md).
+```bash
+pip install esptool
+esptool.py --chip esp32s3 --port <port> --baud 921600 read_flash 0 0x800000 cardputer-factory-backup.bin
+shasum -a 256 cardputer-factory-backup.bin
+```
 
-## Controls
+Restore steps (documented, not yet exercised) are in [docs/RECOVERY.md](docs/RECOVERY.md). Keep the backup private; it can hold settings the demo saved.
+</details>
 
-The Cardputer has no arrow keys, so `;` `.` `,` `/` act as up, down, left and right.
+<a id="controls"></a>
+## ⌨️ Small keyboard. Here's the cheat sheet.
+
+The Cardputer has no arrow keys, so the four keys by the right shift act as arrows.
 
 | Action | Key |
 |---|---|
-| Move | `;` `.` `,` `/` (or `Fn` + arrows) |
-| Select, back, **home** | `Enter`, `Esc`, `Opt` |
+| Up / Down | `;` `.` |
+| Left / Right | `,` `/` |
+| Select | `Enter` |
+| Back | `Esc` (the key that types `` ` ``) |
+| **Home from anywhere** | `Opt` |
 | Complete a name in the terminal | `Tab` |
 | Recall earlier commands | `Fn` + `;` and `Fn` + `.` |
 
 Every screen shows its own keys in the footer. Full list: [docs/CONTROLS.md](docs/CONTROLS.md).
 
-## How it is built
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
-Firmware for the ESP32-S3 in C++ on Arduino-ESP32, built with PlatformIO, M5Cardputer and M5Unified. About 1.25 MB: 37% of the app partition and 20% of RAM.
+<a id="hood"></a>
+## 🧠 Under the tiny hood
+
+C++ on Arduino-ESP32 (ESP32-S3), built with PlatformIO on M5Cardputer and M5Unified. About 1.25 MB: 37% of the app partition and 20% of RAM.
 
 ```
-firmware/oyster-os/src/
-  *_logic.cpp        pure logic with no Arduino headers: missions, scoring, Rizzler's moods, help, notes, timers, tracker  (unit tested on a laptop)
-  app_*.cpp          screens: missions, Ask Oyster, tools, notes, focus, settings
-  ui.*, home.*       one shared canvas, key handling, menus, toasts, sound
-  mission_case.cpp   the three levels, as plain data
+ keys ─► ui.* / home.* ─► app_*.cpp (screens) ─► *_logic.cpp   pure C++, no Arduino headers,
+              │                    │                           unit-tested on a laptop
+              │                    └─► mission_case.cpp        the 3 levels, as plain data
+              ▼
+     M5Cardputer / M5Unified ─► 240x135 LCD · keyboard · speaker · 1 RGB LED · flash
 ```
 
-A few decisions worth knowing about ([more](docs/ARCHITECTURE.md)):
-- **Logic is split from hardware.** Everything that can be tested without a Cardputer is, and the whole suite runs in about 4 seconds on a laptop.
+- **Logic is split from hardware.** Everything testable without a Cardputer is, and the suite runs in about 4 seconds on a laptop.
 - **Levels are data, not code.** A level is a table of files, objectives and hints, so [writing a new one](docs/CREATING_MISSIONS.md) needs no engine changes.
-- **Nothing blocks input.** The victory animation, jingle and LED show are driven by elapsed time and a service loop, so a key press is never missed.
-- **Saved progress survives updates.** The progress record tolerates a different number of levels, so adding a level does not wipe anyone's score.
-- **Offline is enforced, not promised.** The firmware contains no network code for the game or the helper, and the debug console reports whether the Wi-Fi radio is on, so the device test can check it stays off.
+- **Nothing blocks input.** The victory animation, jingle and LED show are driven by elapsed time, so a key press is never missed.
+- **Progress survives updates.** The save format tolerates a different number of levels, so adding a level does not wipe anyone's score.
+- **Offline is enforced, not promised.** There is no network code for the game or the helper, and the debug console reports whether the Wi-Fi radio is on, so the device test can assert it stays off.
+- **A library gap, worked around openly.** M5Unified 0.2.29 never initialises the board's RGB LED, so the firmware drives that pin directly. [Details](docs/ARCHITECTURE.md).
 
-## Verification, limits and what is next
+<a id="tested"></a>
+## 🧪 Tested, with receipts
 
-- **Checked:** 76 host unit tests, and a scripted run on a real Cardputer-ADV that plays all three levels (wrong and malformed flags, victory screens, a reboot, the offline helper) and confirms the Wi-Fi radio never switched on. Method and results: [docs/VERIFICATION.md](docs/VERIFICATION.md).
-- **Not checked by a human yet:** the speaker, whether the RGB LED shines through the case and in which colours, the feel of the real keyboard and LCD, microSD, battery behaviour.
-- **Limits:** the board has one RGB LED, so the light show is one pixel changing colour, not a light bar. The helper only knows what is in its list. The original Cardputer is untested.
-- **Roadmap and good first issues:** [docs/ROADMAP.md](docs/ROADMAP.md).
+| What | Result | Kind of evidence |
+|---|---|---|
+| 76 unit tests (missions, scoring, Rizzler, helper, notes, timer, tracker) | Pass | Automated, on a laptop |
+| Scripted run on a real Cardputer-ADV: all three levels played, wrong and malformed flags, victory screens, a reboot, the offline helper, 60 s idle and sleepy checks | **91 of 91** checks pass; Wi-Fi radio stayed off; lowest free memory 99 KB of 320 KB | Automated, driving the real board over USB; reads firmware state and framebuffer captures |
+| Build and unit tests on GitHub Actions | Pass | Automated |
+| **Jingle through the speaker** | **Not observed** | Needs a person with ears |
+| **RGB LED colours, order, visibility through the case** | **Not observed** | Needs a person with eyes. The driver call and the firmware's "show running" report do not prove any light appeared |
+| Real LCD look, keyboard feel, microSD, battery, the original Cardputer, the prebuilt merged image, restoring the factory backup | **Not observed** | Never done |
 
-## Documentation
+The scripted run proves the firmware behaves as intended. It cannot prove how the device looks, sounds or feels. Method, the earlier 85/91 run (a test-script timing bug, explained) and a USB drop seen twice: [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+**Got a Cardputer-ADV?** Open Settings > Test celebration and tell us what you see and hear, using the [hardware report](https://github.com/Prits3/rizzler-cardputer/issues/new?template=hardware_report.md).
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+<a id="contribute"></a>
+## 🛠 Build something Rizzler would approve of
+
+- **A new mission.** Levels are data plus a test: [docs/CREATING_MISSIONS.md](docs/CREATING_MISSIONS.md).
+- **Ask Oyster topics.** One line each in `src/help_logic.cpp`.
+- **Rizzler lines, docs, hardware reports.** The original Cardputer, microSD and the LED through the case are especially wanted.
+- **Found a bug? Rizzler is blaming you.** [Open an issue](https://github.com/Prits3/rizzler-cardputer/issues/new/choose) anyway. Please mark anything that gives away a flag as a spoiler.
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md) (it has good first issues). The product stays offline and standalone, so network features will not be merged.
+
+<details>
+<summary><b>All the docs</b></summary>
 
 [Install](docs/INSTALL.md) · [Recovery](docs/RECOVERY.md) · [Controls](docs/CONTROLS.md) · [The game](docs/GAME.md) · [Create a mission](docs/CREATING_MISSIONS.md) · [Ask Oyster](docs/ASK_OYSTER.md) · [Rizzler](docs/RIZZLER.md) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Spoiler policy](docs/SPOILERS.md) · [Roadmap](docs/ROADMAP.md) · [Demo](docs/DEMO.md)
-
-## Contributing
-
-New levels, helper topics, Rizzler lines and hardware reports are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and mark anything that gives away a flag as a spoiler.
-
-If you enjoy it, a star helps other Cardputer owners find it. No pressure.
+</details>
 
 ## Credits and licence
 
-Built on [M5Cardputer](https://github.com/m5stack/M5Cardputer), M5Unified and M5GFX (MIT), the Arduino-ESP32 core and PlatformIO. The music tracker is adapted from
-[Cardputer-Adv-Tracker](https://github.com/qwertyuu/Cardputer-Adv-Tracker) (MIT). Rizzler's artwork was supplied by the project owner. Full attributions: [CREDITS.md](CREDITS.md).
+Built on [M5Cardputer](https://github.com/m5stack/M5Cardputer), M5Unified and M5GFX (MIT), the Arduino-ESP32 core and PlatformIO. The music tracker is adapted from [Cardputer-Adv-Tracker](https://github.com/qwertyuu/Cardputer-Adv-Tracker) (MIT). Rizzler's artwork was supplied by the project owner, who generated it with ChatGPT. The animated mockup was also supplied by the owner; where its device picture came from is not recorded yet. Full list and caveats: [CREDITS.md](CREDITS.md).
 
-**Licence: not chosen yet.** Until a licence file is added, all rights are reserved by the author. The owner still has to pick one and confirm the terms for the Rizzler artwork ([CREDITS.md](CREDITS.md)).
+**Licence: not chosen yet.** Until a licence file is added, all rights are reserved by the author, so please ask before reusing the code or art. M5Stack is a trademark of its owner; this project is unaffiliated.
+
+<p align="center"><b>If this little menace earned a place in your pocket, give the repo a star.</b></p>

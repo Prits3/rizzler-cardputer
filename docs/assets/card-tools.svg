@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="124" viewBox="0 0 320 124" role="img" aria-label="Pocket tools: Wi-Fi survey, tracker, device info Radio on only while a tool is open.">
+<title>Pocket tools: Wi-Fi survey, tracker, device info Radio on only while a tool is open.</title>
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141a33"/><stop offset="1" stop-color="#0b1020"/></linearGradient></defs>
+<rect x="1" y="1" width="318" height="122" rx="14" fill="url(#b)" stroke="#8cf5c8" stroke-opacity=".7" stroke-width="2"/>
+<rect x="1" y="1" width="8" height="122" rx="4" fill="#8cf5c8"/>
+<rect x="24" y="16" width="52" height="18" rx="9" fill="#8cf5c8"/>
+<text x="32" y="29" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" font-weight="700" fill="#0b1020">TOOLS</text>
+<text x="24" y="62" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="800" fill="#8cf5c8">Pocket tools</text>
+<text x="24" y="85" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#e9edff">Wi-Fi survey, tracker, device info</text>
+<text x="24" y="104" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#9aa6d6">Radio on only while a tool is open.</text>
+</svg>
