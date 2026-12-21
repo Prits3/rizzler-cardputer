@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pre-release checks for a firmware release folder (dist/vX.Y.Z by default usage below).
 
-  python3 tools/validate_release.py dist/v0.1.1 [--tested-commit f5ffe91]
+  python3 tools/validate_release.py dist/v0.1.2 --tested-commit d0fa133
 
 Checks, each printed as PASS / FAIL:
   - every file in SHA256SUMS matches
@@ -40,7 +40,7 @@ def sha(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dist")
-    ap.add_argument("--tested-commit", default="f5ffe91")
+    ap.add_argument("--tested-commit", default="d0fa133")
     a = ap.parse_args()
     d = os.path.join(ROOT, a.dist)
 

@@ -34,11 +34,11 @@ Pinned versions: espressif32 6.12.0 (Arduino-ESP32 2.0.17), M5Cardputer commit `
 
 ## Option B: prebuilt image (not yet flash-tested by the maintainer)
 
-Each [release](https://github.com/Prits3/rizzler-cardputer/releases) carries a single image and a checksum file. The files are named v0.1.0 because the firmware has not changed since v0.1.0 (the later releases only add licence, documentation and tools).
+Each [release](https://github.com/Prits3/rizzler-cardputer/releases) carries a single image and a checksum file. The v0.1.2 files are named for v0.1.2. (v0.1.0 and v0.1.1 carry the same older firmware, and keep their v0.1.0 file names.)
 
 ```bash
 shasum -a 256 -c SHA256SUMS                      # must say OK
-esptool.py --chip esp32s3 --port <port> --baud 921600 write_flash 0x0 rizzler-cyberdeck-v0.1.0-cardputer-adv-merged.bin
+esptool.py --chip esp32s3 --port <port> --baud 921600 write_flash 0x0 rizzler-cyberdeck-v0.1.2-cardputer-adv-merged.bin
 ```
 
 The image is bootloader, partition table, boot data and application merged at the offsets PlatformIO uses (`0x0`, `0x8000`, `0xe000`, `0x10000`). It is checked byte for byte against the build outputs,
@@ -46,7 +46,7 @@ but **writing that merged file to a board has not been tested**; option A is the
 
 ## First boot
 
-A short splash, then the home screen with Rizzler. On a fresh install she says hi and points you at **Missions**. Nothing asks for Wi-Fi, an account or a laptop.
+The RGB LED plays a colour show and the welcome screen appears: Rizzler floats and says "Welcome to Rizzler". Press any key for the menu (the G0 button on top brings the welcome screen back from anywhere). On a fresh install she says hi and points you at **Missions**. Nothing asks for Wi-Fi, an account or a laptop.
 Updating later keeps your settings, notes and progress (they live in separate flash areas that an upload does not touch).
 
 ## Troubleshooting

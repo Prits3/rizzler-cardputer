@@ -5,7 +5,7 @@ Open it from the home screen (**O**), the Oyster row, or the `ask` command insid
 
 ## What it is, honestly
 - A **fixed table of short, hand-written answers** matched by keywords. It is **not an AI**; every answer is labelled "Oyster (offline, not AI)". It never guesses: if nothing fits it says so and points to `topics`.
-- **Game hints** ("hint", "I'm stuck", "what do I do") come from the level's own hint ladder, are labelled "Game hint (from the level)", and cost points exactly like the `hint` command.
+- **Game hints** ("hint", "I'm stuck", "what do I do") come from the level's own hint ladder, are labelled "Game hint (from the level)", and are free, exactly like the `hint` command.
 - The conversation lives in memory only and is gone at power off. `Tab` clears it.
 
 ## What it knows (60+ topics)

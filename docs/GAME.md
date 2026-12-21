@@ -9,15 +9,15 @@ Flags are checked on the device against the level data; nothing is sent anywhere
 | 2 | Locked Drawer | file permissions (`ls -l`, `chmod`) | A report is locked. Work out which file is yours to unlock and which is not. |
 | 3 | Night Shift | reading logs and mail | Investigate a data leak at a freight company, find a hidden and locked flag file, then take an optional four-question debrief. |
 
-Each level has 3-8 objectives, shown as `n/total` in the header and listed by `goals`. A flag has the form `FLAG{...}`. Submit with `flag FLAG{...}`.
-Wrong flags are explained and cost nothing; malformed ones are not counted as tries. Submission is case sensitive for the text inside the braces.
+Each level has 3 or 4 objectives, shown as `n/total` in the header and listed by `goals`. A flag has the form `FLAG{...}`. Submit with `flag FLAG{...}`.
+Wrong flags are explained and cost nothing; malformed ones are not counted as tries. Capital letters do not matter: `flag flag{Dotfiles_Are_Not_Secret}` works.
 
 ## Hints
 `hint` (or "hint" / "I'm stuck" in the offline Ask Oyster helper) gives progressive help for the next undone objective: a nudge, then where to look, then what to type; once every objective
-is done it does the same for the flag step. A hint never contains a flag. The first three hints in a level cost 5 points each; later ones are free.
+is done it does the same for the flag step. A hint never contains a flag. Hints are free: asking never costs points.
 
 ## Points
-Per level (out of 100): flag, objectives, speed (the clock stops when the flag is accepted), and for level 3 four debrief answers; minus hint costs.
+Per level (out of 100): flag, objectives, speed (the clock stops when the flag is accepted), and for level 3 four debrief answers. Hints cost nothing.
 Ranks: S 90+, A 75+, B 55+, else C. Points are cumulative across levels. Replaying a level celebrates again (YAYYY! screen, sound, lights) but only adds the improvement over your best score.
 Levels unlock in order. Everything is stored in the device's NVS and survives power-off; "Restart level" keeps points and unlocks, Settings > Reset progress clears everything.
 

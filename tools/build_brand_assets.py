@@ -170,7 +170,7 @@ def main():
     divider()
     badge("offline", "runs", "100% offline", MINT)
     badge("board", "board", "Cardputer-ADV", LAV)
-    badge("release", "release", "v0.1.1", LAV)
+    badge("release", "release", "v0.1.2", LAV)
     badge("tests", "tests", "76 host + 91/91 device", MINT)
     card("ctf", "GAME", "CTF missions", "3 offline levels, fake terminal", "Hidden files. chmod. Logs.", LAV)
     card("rizzler", "PET", "Rizzler", "Ghost-cat with moods and opinions", "No feeding schedule. Priorities.", MINT)

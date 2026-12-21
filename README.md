@@ -19,7 +19,7 @@ Standalone firmware for the <a href="https://docs.m5stack.com/en/core/Cardputer-
 </p>
 
 <p align="center">
-  <img src="docs/assets/badge-offline.svg" alt="runs 100% offline"> <img src="docs/assets/badge-board.svg" alt="board Cardputer-ADV"> <a href="https://github.com/Prits3/rizzler-cardputer/releases/latest"><img src="docs/assets/badge-release.svg" alt="release v0.1.1"></a> <img src="docs/assets/badge-tests.svg" alt="tests: 76 host unit tests and 91 of 91 device checks"> <a href="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml"><img src="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="docs/assets/badge-offline.svg" alt="runs 100% offline"> <img src="docs/assets/badge-board.svg" alt="board Cardputer-ADV"> <a href="https://github.com/Prits3/rizzler-cardputer/releases/latest"><img src="docs/assets/badge-release.svg" alt="release v0.1.2"></a> <img src="docs/assets/badge-tests.svg" alt="tests: 76 host unit tests and 91 of 91 device checks"> <a href="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml"><img src="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 </p>
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
@@ -47,7 +47,7 @@ Three short missions run inside a tiny fake terminal on the deck. You look aroun
 1. Power on. Rizzler says hi. Press `Enter` on **Missions**, then on **Lost Password**.
 2. Read the briefing. You land at a prompt, `rookie:/home$`. Type `help` to see what you can use.
 3. Look around: `ls` lists, `cd` moves, `cat` reads. Notice what a plain listing does *not* show you.
-4. `goals` shows what is left. `hint` helps, for 5 points a nudge (three are charged), so look harder first.
+4. `goals` shows what is left. `hint` helps, and it is free.
 5. Found something shaped like `FLAG{...}`? Submit it with `flag FLAG{...}`. Wrong tries are free.
 
 **Flag accepted. Ego upgraded.** A captured flag gets a full-screen YAYYY!, confetti, a bouncing happy Rizzler and a points count-up. Each level scores out of 100 and earns a rank (S, A, B or C), levels unlock in order, and replays only pay the improvement. Progress survives power-off.
@@ -106,7 +106,7 @@ python3 -m venv .venv && .venv/bin/pip install platformio
 `<port>` is `/dev/cu.usbmodem…` on macOS, `/dev/ttyACM0` on Linux, `COM5` or similar on Windows. The first build downloads the toolchain, so it needs internet once.
 The folder is still named `oyster-os` from an earlier name; the firmware is Rizzler CYBERDECK.
 
-**Prebuilt image:** the [latest release](https://github.com/Prits3/rizzler-cardputer/releases/latest) (v0.1.1) has a merged image and checksums. The firmware is unchanged since v0.1.0, which is why the file names still say v0.1.0. It is checked byte for byte against the build outputs, but **flashing that file to a board has not been tested yet**. Steps are in [docs/INSTALL.md](docs/INSTALL.md#option-b-prebuilt-image-not-yet-flash-tested-by-the-maintainer).
+**Prebuilt image:** the [latest release](https://github.com/Prits3/rizzler-cardputer/releases/latest) (v0.1.2) has a merged image and checksums. The app-only file is byte-identical to the build that was flashed to a board and passed the scripted device run. The merged image is checked byte for byte against the build outputs, but **flashing the merged file itself has not been tested yet**. Steps are in [docs/INSTALL.md](docs/INSTALL.md#option-b-prebuilt-image-not-yet-flash-tested-by-the-maintainer).
 
 <details>
 <summary><b>Back up the factory firmware first (one minute, recommended)</b></summary>
@@ -131,7 +131,8 @@ The Cardputer has no arrow keys, so the four keys by the right shift act as arro
 | Left / Right | `,` `/` |
 | Select | `Enter` |
 | Back | `Esc` (the key that types `` ` ``) |
-| **Home from anywhere** | `Opt` |
+| **Menu from anywhere** | `Opt` |
+| **Welcome screen from anywhere** | the **G0** button on top of the case |
 | Complete a name in the terminal | `Tab` |
 | Recall earlier commands | `Fn` + `;` and `Fn` + `.` |
 
@@ -165,7 +166,7 @@ C++ on Arduino-ESP32 (ESP32-S3), built with PlatformIO on M5Cardputer and M5Unif
 | What | Result | Kind of evidence |
 |---|---|---|
 | 76 unit tests (missions, scoring, Rizzler, helper, notes, timer, tracker) | Pass | Automated, on a laptop |
-| Scripted run on a real Cardputer-ADV: all three levels played, wrong and malformed flags, victory screens, a reboot, the offline helper, 60 s idle and sleepy checks | **91 of 91** checks pass; Wi-Fi radio stayed off; lowest free memory 99 KB of 320 KB | Automated, driving the real board over USB; reads firmware state and framebuffer captures |
+| Scripted run on a real Cardputer-ADV: all three levels played, wrong and malformed flags, victory screens, a reboot, the offline helper, 60 s idle and sleepy checks | **96 of 96** checks pass on the v0.1.2 build; Wi-Fi radio stayed off; lowest free memory about 98 KB of 320 KB | Automated, driving the real board over USB; reads firmware state and framebuffer captures |
 | Build and unit tests on GitHub Actions | Pass | Automated |
 | **Jingle through the speaker** | **Not physically verified** | Implemented. A driver call does not prove a sound was heard |
 | **RGB LED colours, order, visibility through the case** | **Not physically verified** | Implemented. The driver call and the firmware's "show running" report do not prove any light appeared |

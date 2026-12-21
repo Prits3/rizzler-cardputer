@@ -9,7 +9,9 @@ What has been checked, how, and what has not. The words are used strictly:
 | Claim | Automated check | Physically verified |
 |---|---|---|
 | Game logic, scoring, saves, the offline helper, Rizzler, notes, timers | 76 host tests pass | n/a |
-| The firmware plays all three levels on a real board, saves survive a reboot, the Wi-Fi radio stays off | 91 of 91 device checks | Not physically verified |
+| The firmware (v0.1.2) plays all three levels on a real board, saves survive a reboot, the Wi-Fi radio stays off | 96 of 96 device checks | Not physically verified |
+| **The physical G0 button on top of the case opens the welcome screen** | The device script sends `key g0`, which runs the same code the button runs. **That does not prove the physical button works** (that it is wired to GPIO0 as assumed and is read correctly) | **Not physically verified** |
+| The welcome screen's floating animation and typing look right on the real LCD | Read from framebuffer captures (the layout is right in them) | Not physically verified |
 | The victory screen is drawn | Read from framebuffer captures | Not physically verified |
 | **The jingle plays through the speaker** | The firmware calls the sound path. **A driver call does not prove a sound was heard** | **Not physically verified** |
 | **The RGB LED lights up, in which colours and order** | The firmware's state reports the show "active" and then ended. **That is a status flag and a pin write, not proof that light came out or that it is visible through the case** (GRB order is assumed) | **Not physically verified** |
@@ -24,11 +26,12 @@ They include a shared check of every level (screen widths, point totals, hints a
 ## Device run (`tools/deck_smoke.py`)
 | Build | Result |
 |---|---|
-| **Final build, v0.1.0** (the one in the release files) | **91 of 91 checks passed**, including the 60-second idle and sleepy checks. No unexpected reset, lowest free memory 99 KB of 320 KB, Wi-Fi radio off at the end |
+| **v0.1.2 build** (the one in the release files, flashed with the approved upload command, firmware commit `d0fa133`) | **96 of 96 checks passed**, including the 60-second idle and sleepy checks and the welcome screen, G0 (console-injected), boot LED state, free hints and the shorter levels. No unexpected reset, lowest free memory 98 KB of 320 KB, Wi-Fi radio off at the end |
+| v0.1.0 build (earlier release files) | 91 of 91 checks passed, including the 60-second idle and sleepy checks. No unexpected reset, lowest free memory 99 KB of 320 KB, Wi-Fi radio off at the end |
 | Same build, one run earlier | 85 of 91. All six failures were one test-script step: right after leaving the Rizzler panel the script read the home screen state too early and pressed the wrong number of keys. The focus timer flow was then driven directly on the board (menu, timer, header chip kept running on another screen, finished on time, Rizzler happy) and worked; the script now waits for a readable home state |
 | Earlier offline-only build | 86 of 86 (`--skip-wait`) |
 
-What the run covers: boot to home, a fresh game, level 2 locked until level 1 is captured, all three levels played to the flag, hints counted, wrong / malformed / wrong-case flags,
+What the device run covers: boot to the welcome screen, any key to the menu, G0 (injected) to the welcome screen, a fresh game, a fresh game, level 2 locked until level 1 is captured, all three levels played to the flag, hints counted, wrong / malformed flags, a flag typed with capital letters,
 a victory screen on every capture with the LED show reported active and then ended, results pages, the level 3 debrief (+24 bonus), progress surviving a real reboot, a repeat win paying only the improvement,
 the offline Ask Oyster helper (OFFLINE header, answers, game hint, leaving returns to the same level state), Notes, Focus timer, Tools, Settings, the idle dim and Rizzler sleeping.
 Screens were also read from framebuffer captures.
@@ -39,7 +42,8 @@ but that is an inference, not a measurement. The final build then completed two 
 
 ## Not physically verified
 - **Sound.** The firmware drives the speaker path for the jingle and beeps; not physically verified, so it is not known whether it is audible or sounds right.
-- **RGB LED.** The firmware reports its LED show as active and then ended. That is software state: it does not show that the LED emitted light. Whether any light is visible through the case, in which colours and order (a GRB colour order is assumed), is unknown. There is one LED, so the show is one pixel changing colour.
+- **The G0 button.** The device script injects `key g0` through the USB console, which runs the same handler as the button. Pressing the real button on the case has not been observed, so whether it reaches that handler is not verified.
+- **RGB LED (at boot and on a win).** The firmware reports its LED show as active and then ended. That is software state: it does not show that the LED emitted light. Whether any light is visible through the case, in which colours and order (a GRB colour order is assumed), is unknown. There is one LED, so the show is one pixel changing colour.
 - **The real LCD and keyboard.** Screenshots are framebuffer captures, not photos. How the colours look on the glass, and how the keys feel, are not physically verified.
 - **microSD notes**, **battery behaviour**, hours-long runs.
 - **The original Cardputer.**

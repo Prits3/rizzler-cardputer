@@ -10,10 +10,14 @@ in the same order: **move, select, back, home**.
 | Same, as arrows | `Fn` + the arrow keys |
 | Select | `Enter` |
 | Back | `Esc` (the key printed ESC, which types `` ` ``) |
-| **Home from anywhere** | `Opt` |
+| **Menu from anywhere** | `Opt` |
+| **Welcome screen from anywhere** | the **G0** button on top of the case |
 | Erase | `Del` (`Fn` + backspace) |
 
 While you type (notes, terminal), `;` `.` `,` `/` are normal characters. Use `Fn` + them to move the cursor.
+
+## Welcome screen
+Boot lands here: Rizzler floats, "Welcome to Rizzler" types itself out, and the RGB LED plays its colour show. Any key goes on to the menu. The **G0** button on top of the case brings you back here from any screen (a note you are typing is saved first). `Opt` goes to the menu instead.
 
 ## Home screen
 `;` `.` choose Missions / Ask Oyster / Tools / Notes / Focus / Settings, `Enter` opens.
@@ -24,9 +28,9 @@ While you type (notes, terminal), `;` `.` `,` `/` are normal characters. Use `Fn
 - Level card: Start / Continue / Play again / Review result, Briefing, Debrief (bonus, level 3), Restart level (asks first; points and unlocks you earned stay).
 - Terminal: type commands and press `Enter`. `Tab` completes names. `Fn+;` `Fn+.` recall earlier commands, `Fn+,` `Fn+/` scroll the output.
   `help` lists what exists: `ls [-a] [-l]  cd  cat  grep  chmod  msgs  msg  goals  hint  flag  clear  pwd  whoami  echo  exit`.
-  Objectives found are counted in the header (`3/6`). Dangerous commands (`rm`, `sudo`, `ssh`...) are refused inside the story.
+  Objectives found are counted in the header (`3/4`). Dangerous commands (`rm`, `sudo`, `ssh`...) are refused inside the story.
 - `flag FLAG{...}` submits a flag (just typing the `FLAG{...}` text also works). Wrong tries cost nothing; the screen tells you.
-- `hint` gives the next nudge for the objective you are on (three steps, then the same for the flag). The first three hints in a level cost 5 points each.
+- `hint` gives the next nudge for the objective you are on (three steps, then the same for the flag). Hints are free.
 - `ask` (or `oyster`) opens the offline Ask Oyster helper and brings you straight back to the same spot.
 - Victory screen: any key after a moment continues to the results. Level 3 then offers a four-question debrief for bonus points.
 - Your progress is saved automatically as you play and survives a power-off.

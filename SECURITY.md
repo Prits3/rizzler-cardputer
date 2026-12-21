@@ -4,7 +4,7 @@ Rizzler CYBERDECK is a small hobby project: firmware for the M5Stack Cardputer-A
 
 ## Supported versions
 
-Only the [latest release](https://github.com/Prits3/rizzler-cardputer/releases/latest) (currently v0.1.1) receives fixes. Older releases do not.
+Only the [latest release](https://github.com/Prits3/rizzler-cardputer/releases/latest) (currently v0.1.2) receives fixes. Older releases do not.
 
 ## How to report a vulnerability
 
