@@ -195,9 +195,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md)
 
 ## Credits and licence
 
-**Code: [MIT](LICENSE)**, covering the original code, tests, tools and documentation text. **Rizzler's artwork and animation (`assets/rizzler/`) and the screen captures in `docs/media/`: [CC BY 4.0](assets/rizzler/CC-BY-4.0.txt)**, to the extent the owner holds rights in them. They were generated with ChatGPT image generation, so the owner makes no claim that copyright subsists in them or that nobody else has rights in them. Credit wording: [assets/rizzler/NOTICE.md](assets/rizzler/NOTICE.md).
-
-**The animated mockup at the top** (and its GIF and the social preview) contains a device picture that was generated with ChatGPT using an M5Stack product image as a visual reference. It is **not cleared for redistribution**, so those three files are not licensed under MIT or CC BY; please do not reuse them. An original stylised drawing is available as [docs/assets/rizzler-cardputer-stylised.svg](docs/assets/rizzler-cardputer-stylised.svg). Third-party code and trademarks keep their own terms. Provenance and the full scope: [CREDITS.md](CREDITS.md).
+**Code: [MIT](LICENSE).** **Rizzler's artwork and animation, and the screen captures in `docs/media/`: [CC BY 4.0](assets/rizzler/CC-BY-4.0.txt)**, to the extent the owner holds rights in them (credit wording: [assets/rizzler/NOTICE.md](assets/rizzler/NOTICE.md)). Rizzler was generated with ChatGPT image generation. The animated mockup at the top is an AI-generated product mockup that used a supplied Cardputer product image as reference; it is not device footage, and it is outside those two grants. Third-party code keeps its own terms, and provenance is in [CREDITS.md](CREDITS.md).
 
 Built on [M5Cardputer](https://github.com/m5stack/M5Cardputer), M5Unified and M5GFX (MIT), the Arduino-ESP32 core (LGPL-2.1) and PlatformIO. The music tracker is adapted from [Cardputer-Adv-Tracker](https://github.com/qwertyuu/Cardputer-Adv-Tracker) (MIT). Not affiliated with or endorsed by M5Stack.
 
