@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# upstream reference clones: kept separate, never committed (pinned in docs/REFERENCES.md)
+references/
+# runtime data, evidence and reports: private
+*.sqlite3*
+*.pdf
+raw/
+results/
+reports/
+.env
+.env.*
+config.local.toml
+secrets*
+*.pem
+*.key
+firmware/**/.pio/
+firmware/**/build/
+.device_sim.json
+
+# local-only material: launch drafts and release artifacts are prepared here and published by hand
+launch/
+dist/
+.DS_Store

@@ -1,0 +1,11 @@
+{
+  "frame_sizes": [32, 64],
+  "source_sheet": {"file": "Rizzler_Sprite_Sheet.png", "columns": 4, "rows": 4, "cell_width": 314, "cell_height": 314},
+  "background": "opaque dark navy; not transparent",
+  "states": {
+    "idle": {"frames": [0, 1, 2, 3], "durations_ms": [1000, 100, 100, 700], "loop": true},
+    "curious": {"frames": [4, 5, 6, 7], "durations_ms": [650, 350, 650, 500], "loop": true},
+    "happy": {"frames": [8, 9, 10, 11], "durations_ms": [350, 250, 250, 600], "loop": true},
+    "sleepy": {"frames": [12, 13, 14, 15], "durations_ms": [700, 800, 800, 800], "loop": true}
+  }
+}

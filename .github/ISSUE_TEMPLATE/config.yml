@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Spoiler policy
+    url: https://github.com/Prits3/rizzler-cardputer/blob/main/docs/SPOILERS.md
+    about: Please read this before posting about a level's answer.
