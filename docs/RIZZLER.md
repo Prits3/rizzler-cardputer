@@ -31,4 +31,4 @@ Rizzler is the purple ghost-cat who lives on the home screen. Fully offline, no 
 
 ## Artwork
 The firmware uses the original 16-frame sprite sheet (`assets/rizzler/`). The newer moods (discovery, win) reuse the existing happy frames. A smoother animation set would be a welcome contribution:
-drop the new sheet in, adjust `animation.json`, and run `tools/make_rizzler_assets.py`. The artwork was generated with ChatGPT and is **not** covered by the project's MIT licence; see [CREDITS.md](../CREDITS.md).
+drop the new sheet in, adjust `animation.json`, and run `tools/make_rizzler_assets.py`. The artwork was generated with ChatGPT and is licensed CC BY 4.0 (to the extent the owner holds rights), not MIT; see [CREDITS.md](../CREDITS.md) and [assets/rizzler/NOTICE.md](../assets/rizzler/NOTICE.md).

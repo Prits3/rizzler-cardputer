@@ -4,7 +4,7 @@ about: Tell us what works (or not) on your board
 labels: hardware
 ---
 
-Hardware reports are valuable: some things have only been checked on one board, and nobody has yet verified the speaker or the LED through the case.
+Hardware reports are valuable: some things have only been checked on one board, and the speaker and the LED through the case are not physically verified yet.
 
 **Board:** Cardputer-ADV / original Cardputer / other:
 

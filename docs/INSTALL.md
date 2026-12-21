@@ -34,7 +34,7 @@ Pinned versions: espressif32 6.12.0 (Arduino-ESP32 2.0.17), M5Cardputer commit `
 
 ## Option B: prebuilt image (not yet flash-tested by the maintainer)
 
-Each [release](https://github.com/Prits3/rizzler-cardputer/releases) will carry a single image and a checksum file.
+Each [release](https://github.com/Prits3/rizzler-cardputer/releases) carries a single image and a checksum file. The files are named v0.1.0 because the firmware has not changed since v0.1.0 (the later releases only add licence, documentation and tools).
 
 ```bash
 shasum -a 256 -c SHA256SUMS                      # must say OK

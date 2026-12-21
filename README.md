@@ -19,7 +19,7 @@ Standalone firmware for the <a href="https://docs.m5stack.com/en/core/Cardputer-
 </p>
 
 <p align="center">
-  <img src="docs/assets/badge-offline.svg" alt="runs 100% offline"> <img src="docs/assets/badge-board.svg" alt="board Cardputer-ADV"> <a href="https://github.com/Prits3/rizzler-cardputer/releases/tag/v0.1.0"><img src="docs/assets/badge-release.svg" alt="release v0.1.0"></a> <img src="docs/assets/badge-tests.svg" alt="tests: 76 host unit tests and 91 of 91 device checks"> <a href="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml"><img src="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="docs/assets/badge-offline.svg" alt="runs 100% offline"> <img src="docs/assets/badge-board.svg" alt="board Cardputer-ADV"> <a href="https://github.com/Prits3/rizzler-cardputer/releases/latest"><img src="docs/assets/badge-release.svg" alt="release v0.1.0"></a> <img src="docs/assets/badge-tests.svg" alt="tests: 76 host unit tests and 91 of 91 device checks"> <a href="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml"><img src="https://github.com/Prits3/rizzler-cardputer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 </p>
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
@@ -66,7 +66,7 @@ Three short missions run inside a tiny fake terminal on the deck. You look aroun
 More: <a href="docs/media/demo.gif">demo slideshow</a> · <a href="docs/DEMO.md">how these were captured</a>
 </details>
 
-**The lights and the jingle, honestly.** The victory screen is verified in framebuffer captures. The short melody and a colour show on the board's single RGB LED are implemented, and the firmware reports them running, but **nobody has heard the jingle or seen the LED through the case yet** (the pixel is inside it). Details in [Tested, with receipts](#tested).
+**The lights and the jingle, honestly.** The victory screen is verified in framebuffer captures. The short melody and a colour show on the board's single RGB LED are implemented, and the firmware reports them running, but the sound and the light are **not physically verified**: nobody has recorded hearing the jingle or seeing the LED through the case (the pixel is inside it). Details in [Tested, with receipts](#tested).
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
@@ -106,7 +106,7 @@ python3 -m venv .venv && .venv/bin/pip install platformio
 `<port>` is `/dev/cu.usbmodem…` on macOS, `/dev/ttyACM0` on Linux, `COM5` or similar on Windows. The first build downloads the toolchain, so it needs internet once.
 The folder is still named `oyster-os` from an earlier name; the firmware is Rizzler CYBERDECK.
 
-**Prebuilt image:** the [v0.1.0 release](https://github.com/Prits3/rizzler-cardputer/releases/tag/v0.1.0) has a merged image and checksums. It is checked byte for byte against the build outputs, but **flashing that file to a board has not been tested yet**. Steps are in [docs/INSTALL.md](docs/INSTALL.md#option-b-prebuilt-image-not-yet-flash-tested-by-the-maintainer).
+**Prebuilt image:** the [latest release](https://github.com/Prits3/rizzler-cardputer/releases/latest) (v0.1.1) has a merged image and checksums. The firmware is unchanged since v0.1.0, which is why the file names still say v0.1.0. It is checked byte for byte against the build outputs, but **flashing that file to a board has not been tested yet**. Steps are in [docs/INSTALL.md](docs/INSTALL.md#option-b-prebuilt-image-not-yet-flash-tested-by-the-maintainer).
 
 <details>
 <summary><b>Back up the factory firmware first (one minute, recommended)</b></summary>
@@ -167,13 +167,13 @@ C++ on Arduino-ESP32 (ESP32-S3), built with PlatformIO on M5Cardputer and M5Unif
 | 76 unit tests (missions, scoring, Rizzler, helper, notes, timer, tracker) | Pass | Automated, on a laptop |
 | Scripted run on a real Cardputer-ADV: all three levels played, wrong and malformed flags, victory screens, a reboot, the offline helper, 60 s idle and sleepy checks | **91 of 91** checks pass; Wi-Fi radio stayed off; lowest free memory 99 KB of 320 KB | Automated, driving the real board over USB; reads firmware state and framebuffer captures |
 | Build and unit tests on GitHub Actions | Pass | Automated |
-| **Jingle through the speaker** | **Not observed** | Needs a person with ears |
-| **RGB LED colours, order, visibility through the case** | **Not observed** | Needs a person with eyes. The driver call and the firmware's "show running" report do not prove any light appeared |
-| Real LCD look, keyboard feel, microSD, battery, the original Cardputer, the prebuilt merged image, restoring the factory backup | **Not observed** | Never done |
+| **Jingle through the speaker** | **Not physically verified** | Implemented. A driver call does not prove a sound was heard |
+| **RGB LED colours, order, visibility through the case** | **Not physically verified** | Implemented. The driver call and the firmware's "show running" report do not prove any light appeared |
+| Real LCD look, keyboard feel, microSD, battery, the original Cardputer, the prebuilt merged image, restoring the factory backup | **Not physically verified** | Not done |
 
 The scripted run proves the firmware behaves as intended. It cannot prove how the device looks, sounds or feels. Method, the earlier 85/91 run (a test-script timing bug, explained) and a USB drop seen twice: [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
-**Got a Cardputer-ADV?** Open Settings > Test celebration and tell us what you see and hear, using the [hardware report](https://github.com/Prits3/rizzler-cardputer/issues/new?template=hardware_report.md).
+**Got a Cardputer-ADV?** If you try the victory celebration (Settings > Test celebration) or anything else in the last two rows, a [hardware report](https://github.com/Prits3/rizzler-cardputer/issues/new?template=hardware_report.md) is welcome.
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
@@ -195,7 +195,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md)
 
 ## Credits and licence
 
-**Code: [MIT](LICENSE).** That covers the original code, tests, tools and documentation text. It does **not** cover Rizzler's artwork or anything that shows it (the README mockup, social preview and the screen captures in `docs/media/`), which was generated with ChatGPT image generation and has no reuse licence yet: please ask before reusing it. Third-party code keeps its own licence. The exact scope and the provenance of every image are in [CREDITS.md](CREDITS.md).
+**Code: [MIT](LICENSE)**, covering the original code, tests, tools and documentation text. **Rizzler's artwork and animation, and the images that show her: [CC BY 4.0](assets/rizzler/CC-BY-4.0.txt)**, to the extent the owner holds rights in them. They were generated with ChatGPT image generation, so the owner makes no claim that copyright subsists in them or that nobody else has rights in them. Credit wording: [assets/rizzler/NOTICE.md](assets/rizzler/NOTICE.md). Third-party code and trademarks keep their own terms, and the earlier reference-based device picture in git history is not licensed. Provenance and the full scope: [CREDITS.md](CREDITS.md).
 
 Built on [M5Cardputer](https://github.com/m5stack/M5Cardputer), M5Unified and M5GFX (MIT), the Arduino-ESP32 core (LGPL-2.1) and PlatformIO. The music tracker is adapted from [Cardputer-Adv-Tracker](https://github.com/qwertyuu/Cardputer-Adv-Tracker) (MIT). Not affiliated with or endorsed by M5Stack.
 

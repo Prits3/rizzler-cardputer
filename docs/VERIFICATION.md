@@ -3,19 +3,19 @@
 What has been checked, how, and what has not. The words are used strictly:
 - **host test**: a unit test running on a laptop (no hardware involved).
 - **device run**: a script on a laptop driving a real Cardputer-ADV over its USB developer console (key injection, `state`, framebuffer captures). It proves the firmware's behaviour and what it draws into its framebuffer. It does not prove how anything looks, sounds or feels to a person.
-- **observed**: a person looked, listened or held the device and said what they saw.
+- **physically verified**: a person looked, listened or held the device and recorded what they saw. **Nothing in this file is physically verified yet.**
 
 ## At a glance
-| Claim | Automated check | Observed by a person |
+| Claim | Automated check | Physically verified |
 |---|---|---|
 | Game logic, scoring, saves, the offline helper, Rizzler, notes, timers | 76 host tests pass | n/a |
-| The firmware plays all three levels on a real board, saves survive a reboot, the Wi-Fi radio stays off | 91 of 91 device checks | Not recorded |
-| The victory screen is drawn | Read from framebuffer captures | Not recorded |
-| **The jingle plays through the speaker** | The firmware calls the sound path. **A driver call does not prove a sound was heard** | **No** |
-| **The RGB LED lights up, in which colours and order** | The firmware's state reports the show "active" and then ended. **That is a status flag and a pin write, not proof that light came out or that it is visible through the case** (GRB order is assumed) | **No** |
-| The real LCD, keyboard feel, microSD, battery, original Cardputer, prebuilt merged image, factory restore | none | **No** |
+| The firmware plays all three levels on a real board, saves survive a reboot, the Wi-Fi radio stays off | 91 of 91 device checks | Not physically verified |
+| The victory screen is drawn | Read from framebuffer captures | Not physically verified |
+| **The jingle plays through the speaker** | The firmware calls the sound path. **A driver call does not prove a sound was heard** | **Not physically verified** |
+| **The RGB LED lights up, in which colours and order** | The firmware's state reports the show "active" and then ended. **That is a status flag and a pin write, not proof that light came out or that it is visible through the case** (GRB order is assumed) | **Not physically verified** |
+| The real LCD, keyboard feel, microSD, battery, original Cardputer, prebuilt merged image, factory restore | none | **Not physically verified** |
 
-**Pending physical check (one step, about 20 seconds):** on a Cardputer-ADV open Settings > Test celebration. Look at the right side of the case and listen. Report what you see (colours and their order, or nothing) and hear (a melody, or silence) with the [hardware report](../.github/ISSUE_TEMPLATE/hardware_report.md) template. Until a report exists, both stay "not observed".
+The jingle, the LED show and the other hardware behaviour below are **not physically verified**, and nothing here depends on that changing. If you try any of it on a board, a [hardware report](../.github/ISSUE_TEMPLATE/hardware_report.md) is welcome; results will be recorded here only as reported.
 
 ## Host tests: 76 pass
 `pio test -e native` in `firmware/oyster-os` (about 4 seconds): Rizzler 12, focus timer 6, notes 8, mission engine and scoring 16, offline helper 5, music tracker 29.
@@ -37,10 +37,10 @@ Screens were also read from framebuffer captures.
 During two long runs the board disappeared from USB and came back after a replug (the host reported `Device not configured`). A crash loop would still show up on USB, so it looks like a physical or host-side USB event rather than a firmware fault,
 but that is an inference, not a measurement. The final build then completed two full runs without it.
 
-## Not observed (needs a person)
-- **Sound.** The firmware drives the speaker path for the jingle and beeps; nobody has listened, so it is not known whether it is audible or sounds right.
+## Not physically verified
+- **Sound.** The firmware drives the speaker path for the jingle and beeps; not physically verified, so it is not known whether it is audible or sounds right.
 - **RGB LED.** The firmware reports its LED show as active and then ended. That is software state: it does not show that the LED emitted light. Whether any light is visible through the case, in which colours and order (a GRB colour order is assumed), is unknown. There is one LED, so the show is one pixel changing colour.
-- **The real LCD and keyboard.** Screenshots are framebuffer captures, not photos. How the colours look on the glass, and how the keys feel, are not observed.
+- **The real LCD and keyboard.** Screenshots are framebuffer captures, not photos. How the colours look on the glass, and how the keys feel, are not physically verified.
 - **microSD notes**, **battery behaviour**, hours-long runs.
 - **The original Cardputer.**
 - **The prebuilt merged image.** It is compared byte for byte with the build outputs and was assembled with the same esptool arguments PlatformIO uses for upload, but flashing that file has not been tested. The source build and upload path has.

@@ -23,6 +23,6 @@ Small, self-contained, and each has a test or a clear way to check it.
 | Proofread docs for first-time readers | `docs/` | Pull request |
 
 ## Known gaps
-- The speaker and the RGB LED through the case have not been checked by a human. See [VERIFICATION.md](VERIFICATION.md).
+- The speaker and the RGB LED through the case are not physically verified. See [VERIFICATION.md](VERIFICATION.md).
 - The factory restore procedure has not been run on hardware.
 - microSD notes, battery behaviour and long runs (hours) are untested.

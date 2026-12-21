@@ -30,5 +30,5 @@ Settings > Victory lights switches the LED show off; Settings > Test celebration
 - The Cardputer-ADV has **one** addressable RGB pixel on GPIO21 (M5Unified pin table). It is inside the case, on the StampS3A module. "Different colours" therefore means a smooth colour sequence, not several lights.
 - M5's documentation says the LED's power is switched by GPIO38, shared with the display backlight. The firmware never touches GPIO38 itself, so the LED needs the screen backlight on.
 - M5Unified 0.2.29 defines its LED set-up but never calls it, so `M5.Led` is never enabled. The firmware drives GPIO21 with the Arduino core's `neopixelWrite` instead.
-- **Not verified:** whether the light is visible through the case on the right-hand side, the colour order (GRB assumed), and brightness. Only your eyes can check that. Use Settings > Test celebration or the `win` console command.
+- **Not physically verified:** whether the light is visible through the case on the right-hand side, the colour order (GRB assumed), and brightness. If you try it (Settings > Test celebration, or the `win` console command), a hardware report is welcome.
 - The screen's own confetti animation is separate and is not claimed to light the case.

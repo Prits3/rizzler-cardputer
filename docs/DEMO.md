@@ -26,5 +26,5 @@ A phone video of the actual device is the best possible demo and **has not been 
 | 5 | 15-22 | Submitting the flag **off camera or with the screen angled** so the text is not readable; then the YAYYY! screen | Film the case from the right side at the same time if possible, to see whether the LED shows |
 | 6 | 22-25 | Back to the level list showing score and rank | |
 
-Record sound on: the jingle is part of the demo, and nobody has verified it yet. If the LED does not show through the case, say so in the caption rather than editing it in.
+Record sound on: the jingle is part of the demo, and it is not physically verified. If the LED does not show through the case, say so in the caption rather than editing it in.
 Put the finished clip at `docs/media/demo.mp4` (keep it under 10 MB) and link it from the README. Until then, this slideshow is the honest placeholder.
