@@ -2,41 +2,50 @@
 
 Tools → Music tracker. It opens with a ready-made beat, so you can hear something before you touch anything.
 
+![The tracker's states, captured from the firmware's screen buffer on a real board: stopped, playing, editing a step, choosing a sound, changing tempo, saving, the Step Grid view, and the first-use offer](assets/tracker-states.png)
+
+*Framebuffer captures at 240 × 135 (enlarged here), not photos of the real LCD.*
+
 ## The first minute
 1. Open **Tools → Music tracker**. The first time, it offers a 30-second walkthrough (`Enter` = show me, `Esc` = skip). It is offered once; **H**, then `Enter` replays it.
-2. Press **Space**. The beat plays and the badge at the top-left changes from `■ STOPPED` (red) to `▶ PLAYING` (green). Space again stops it.
-3. Move with the four keys printed with arrows (`;` up, `.` down, `,` left, `/` right). The white frame is the step you are on.
-4. Press **Enter** to add or remove a sound on that step. The line under the grid says what you did ("Hi-hat added to step 4").
-5. Press **=** to make it faster, **-** to make it slower (Speed, in BPM).
-6. Press **S**, pick a slot, type a name, `Enter`. You see "Saved … to slot N".
+2. Press **Space**. The beat plays: the pill at the top changes from outlined `■ STOPPED` to solid mint `▶ PLAYING`, and an amber marker runs along the steps.
+3. `;` `.` pick another sound (you hear it, and its name and a line about it show on the big card). `,` `/` move along the 16 steps. The white double frame is the step you are on.
+4. Press **Enter** to add or remove that sound on that step. A filled block means it will play; the frame flashes mint for "added" and amber for "removed", and the line under the buttons says what happened.
+5. Press **=** for a faster tempo, **-** for slower. The big number at the top-right flashes.
+6. Press **S**: type a name, pick a slot with `Tab`, `Enter`. You see "Saved … to slot N".
+
+## The two views
+- **Sound Focus (default).** One sound at a time on a big card, with its 16 steps underneath. Best for building a beat sound by sound.
+- **Step Grid (`Tab`).** All seven sounds and 16 steps at once, to see the whole beat. The sound you are editing is lavender, the others mint. `Tab` again goes back.
 
 ## Reading the screen
-- **Rows** are sounds: Kick, Snare, Hi-hat, Clap, Bass, Lead, Bell. **Columns** are 16 steps, counted from 1; the beat loops.
-- A **filled square with a dot** is a sound that will play on that step. An **empty square** is silence. (The dot and fill mean "on" even without colour.)
-- The **white double frame** and the highlighted row name and step number show your cursor. The **green triangle and green column** show where the music is while it plays.
-- Header: play state, `Speed N BPM`, `Vol N` (a red `MUTED` box when muted), the beat's name, and `*` if it has unsaved changes.
-- The two small lines of keys under the grid are always the keys that work right now.
+- **Colours:** lavender = the sound you are editing, mint = the other sounds, amber = the play head (the music itself). Colour is never the only cue: a filled block is a step that plays, a hollow block is silence, a white double frame is the cursor, an amber triangle above a step is where the music is, and `▶ PLAYING` / `■ STOPPED` has a symbol and a word.
+- **Header:** the beat's name (with an amber dot when it has unsaved changes), play state, and the tempo in large type.
+- **Buttons:** `C SOUND` (choose from a list), `-/= TEMPO`, `9/0 VOL` (shows `MUTED` when muted), `S SAVE`. The button lights up when you use its key.
+- The Sounds are Kick, Snare, Hi-hat, Clap, Bass, Lead and Bell. The wave picture on the card is only an illustration of how each sound behaves; it is not a live measurement.
 
 ## Keys
 | Key | What it does |
 |---|---|
 | `Space` | Play / stop |
-| `;` `.` `,` `/` (or `Fn` + arrows) | Move: up / down = sound, left / right = step |
+| `;` `.` (or `Fn` + up / down) | Pick the sound (it plays so you can hear it) |
+| `,` `/` (or `Fn` + left / right) | Move along the steps |
 | `Enter` | Turn the selected step on or off |
-| `-` `=` | Speed (BPM) slower / faster, steps of 5 |
+| `-` `=` | Tempo (BPM) slower / faster, steps of 5 |
 | `9` `0` | Volume down / up (0 to 10) |
 | `M` | Mute everything (and back) |
+| `C` | Choose a sound from a list (moving the highlight plays it; `Enter` uses it) |
+| `Tab` | Sound Focus ⇄ Step Grid |
+| `T` | Tune: shape, brightness, bite, sweep, ring time, level, mute for Bass / Lead / Bell (advanced; `Enter` previews) |
 | `[` `]` | Change the note on a Bass, Lead or Bell step (semitone down / up) |
-| `A` `G` | Accent (louder) / glide (slides to the next note) on a melody step |
-| `P` | Switch Part A / B / C / D (four loops) |
+| `A` `G` `P` | Accent (louder) / glide (slides to the next note) on a melody step / switch Part A to D (four loops) |
 | `Backspace` | Clear the selected sound's whole row (asks first) |
-| `Tab` | Sound screen: shape, brightness, bite, sweep, ring time, level, mute for Bass / Lead / Bell (advanced; `Enter` previews) |
 | `H` | Controls guide (`, /` flips the two pages) |
 | `N` `O` `S` | New (pick a starter beat) / Open / Save |
-| `Esc` | Back; on the beat screen it leaves, and asks first if there are unsaved changes |
+| `Esc` | Back; on Sound Focus it leaves, and asks first if there are unsaved changes |
 | `Opt` or **G0** | Leave straight away; unsaved work is kept as a draft |
 
-Keys were chosen for the Cardputer-ADV keyboard layout (upstream key mapping adapted); the physical keyboard has not been tested by the project author. Keys only fire when pressed: holding a key does not repeat.
+Keys were chosen for the Cardputer-ADV keyboard layout; the physical keyboard has not been tested by the project author. Keys only fire when pressed: holding a key does not repeat.
 
 ## Starter beats (New)
 Empty, **House** (124 BPM, the default), **Hip-hop** (90), **Funk** (108), **Acid** (128). Each one loads into Part A and you can change every step afterwards.
@@ -44,7 +53,7 @@ Empty, **House** (124 BPM, the default), **Hip-hop** (90), **Funk** (108), **Aci
 ## Saving
 - 8 slots on the deck's internal storage (not the microSD card), `/trk/slot1.otk` … `slot8.otk` on its LittleFS volume. The Save and Open screens say so.
 - Saving writes a temporary file, reads it back, and only then replaces the slot, so a power loss part-way leaves the old beat intact.
-- **Open** lists the names; `Backspace` on a slot deletes it (after a confirmation).
+- **Save** is one screen: the name, and eight numbered slots (filled = a beat is in it). Saving into a filled slot asks first. **Open** lists the names; `Backspace` on a slot deletes it (after a confirmation).
 - If storage is unavailable the beat still plays and edits, and Save says why it cannot save in plain words. Settings → Storage can reset it.
 - **Nothing is silently lost.** `New`, `Open` and `Esc` ask before replacing unsaved work ("Save it first / Do not save / Cancel"). `Opt` or **G0** keeps your unsaved beat as a draft that is restored the next time you open the tracker ("Welcome back: unsaved beat restored").
 

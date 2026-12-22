@@ -28,19 +28,22 @@ constexpr const char *DIR = "/trk";
 // ---- the seven sounds -------------------------------------------------------------------------------------------------------------
 struct Row {
   const char *name;
-  const char *what;  // shown for 3 s when you move onto the row (<= 38 chars)
-  uint16_t col;
+  const char *blurb;  // one short line under the name, <= 16 chars
 };
 const Row ROWS[NUM_ROWS] = {
-    {"Kick", "Kick: the bass drum, the beat's heart", 0xF800},
-    {"Snare", "Snare: the crack on beats 2 and 4", 0xFFE0},
-    {"Hi-hat", "Hi-hat: the ticking cymbal", 0x07E0},
-    {"Clap", "Clap: a hand clap that adds punch", 0xF81F},
-    {"Bass", "Bass: low notes. [ ] changes a note", 0x07FF},
-    {"Lead", "Lead: melody. [ ] changes a note", 0xFD20},
-    {"Bell", "Bell: soft high notes. [ ] = note", 0xBDFF},
+    {"Kick", "The low thump."},
+    {"Snare", "The sharp crack."},
+    {"Hi-hat", "The tight tick."},
+    {"Clap", "The hand clap."},
+    {"Bass", "The deep hum."},
+    {"Lead", "The bright tune."},
+    {"Bell", "The shiny ping."},
 };
-constexpr uint16_t C_DIM = 0x7BEF, C_FAINT = 0x4208, C_LINE = 0x2104, C_OK = 0x07E0, C_WARN = 0xFD20, C_INFO = 0x07FF, C_KEY = 0xFFE0;
+// Palette: the deck's own navy, lavender and mint. Lavender = the sound being edited, mint = the others, amber = the play head.
+constexpr uint16_t C_BG = ui::BG, C_PANEL = ui::PANEL, C_LINE = ui::LINE, C_FG = ui::FG, C_DIM = ui::DIM, C_MINT = ui::ACC, C_LAV = ui::GAME, C_AMBER = ui::WARN;
+constexpr uint16_t C_EMPTY = ui::rgb(30, 28, 66), C_EDGE = ui::rgb(70, 66, 122), C_HEAD_BG = ui::rgb(58, 44, 20);
+constexpr uint16_t C_LAV_DIM = ui::rgb(100, 88, 142), C_MINT_DIM = ui::rgb(54, 112, 104);
+constexpr uint16_t C_FAINT = C_LINE, C_OK = C_MINT, C_WARN = C_AMBER, C_INFO = C_LAV, C_KEY = C_LAV;
 
 // ---- volume and mute (kept for the whole session; not part of the song) -------------------------------------------------------------
 uint8_t volLevel = 8;  // 0..10
@@ -119,14 +122,14 @@ void stopAudio() {
 
 
 // ---- state --------------------------------------------------------------------------------------------------------------------------
-enum View : uint8_t { V_BEAT, V_SOUND, V_HELP };
+enum View : uint8_t { V_FOCUS, V_GRID, V_TUNE, V_HELP };
 struct SlotInfo {
   bool exists = false;
   LoadResult res = LoadResult::Ok;
   char name[NAME_LEN + 1] = {0};
 };
 struct App {
-  View view = V_BEAT;
+  View view = V_FOCUS;
   uint8_t row = 0, step = 0;
   uint8_t soundSel = 0;  // selected setting on the Sound screen
   uint8_t helpPage = 0;
@@ -139,6 +142,10 @@ struct App {
   String msg;
   uint16_t msgColor = C_OK;
   uint32_t msgUntil = 0;
+  uint32_t fxUntil = 0;   // short "you just did that" effects: a lit button, a flashing cursor, the tempo number
+  int8_t fxBtn = -1;      // which on-screen button lights up (0 sound, 1 tempo, 2 volume, 3 save)
+  bool fxStep = false, fxTempo = false;
+  uint16_t fxCol = 0;
   SynthCell lastNote[NUM_SYNTHS] = {{TN_C, 2, false, false}, {TN_G, 4, false, false}, {TN_C, 5, false, false}};  // what a new step on that sound plays
   SlotInfo info[NUM_SLOTS];
 } A;
@@ -328,132 +335,271 @@ int keyHint(int x, int y, const char *key, const char *what) {
 }
 String clip(const String &s, int maxChars) { return (int)s.length() <= maxChars ? s : s.substring(0, maxChars); }
 
-void drawHeader() {
-  const bool pl = eng.playing;
-  if (pl) {
-    cv.fillRect(0, 0, 58, 11, C_OK);
-    cv.fillTriangle(3, 1, 3, 9, 10, 5, TFT_BLACK);  // play triangle
-    txt(14, 2, "PLAYING", TFT_BLACK);
-  } else {
-    cv.fillRect(0, 0, 58, 11, 0xA000);
-    cv.fillRect(3, 2, 7, 7, TFT_WHITE);  // stop square
-    txt(14, 2, "STOPPED", TFT_WHITE);
-  }
-  txt(63, 2, String("Speed ") + (int)eng.song.bpm + " BPM", TFT_WHITE);
-  if (muted) {
-    cv.fillRect(145, 0, 33, 11, 0xA000);
-    txt(147, 2, "MUTED", TFT_WHITE);
-  } else {
-    txt(147, 2, String("Vol ") + (int)volLevel, volLevel == 0 ? C_WARN : TFT_WHITE);
-  }
-  String nm = A.draft ? String("Draft") : String(eng.song.name[0] ? eng.song.name : "New beat");
-  txt(182, 2, clip(nm, 8) + (A.dirty ? "*" : ""), A.dirty ? C_WARN : C_DIM);
-  cv.drawFastHLine(0, 12, SCREEN_W, C_LINE);
+// ---- drawing: shared pieces ---------------------------------------------------------------------------------------------------------
+void txtS(int x, int y, const String &t, uint16_t col, int scale) {
+  cv.setTextSize(scale);
+  cv.setTextColor(col);
+  cv.setCursor(x, y);
+  cv.print(t);
+  cv.setTextSize(1);
+}
+int textW(const String &t, int scale) { return (int)t.length() * 6 * scale; }
+String upper(String t) {
+  t.toUpperCase();
+  return t;
+}
+bool fxOn() { return (int32_t)(millis() - A.fxUntil) < 0; }
+void startFx(int btn, bool step, bool tempo, uint16_t col) {  // lights something up for 0.3 s so every key press shows
+  A.fxBtn = (int8_t)btn;
+  A.fxStep = step;
+  A.fxTempo = tempo;
+  A.fxCol = col;
+  A.fxUntil = millis() + 300;
+  A.redraw = true;
+}
+bool laneOff(int r) { return r < NUM_DRUMS ? eng.song.drumMute : eng.song.synthMute[r - NUM_DRUMS]; }
+int laneHits(int r) {
+  int n = 0;
+  for (int s = 0; s < NUM_STEPS; s++) n += cellOn(pat(), r, s);
+  return n;
 }
 
-String rowStateLine() {
+// The play state is a pill with a symbol and a word, so it never depends on colour: a solid mint pill with a triangle, or an outline with a square.
+void drawStatePill(int x, int y, int w, int h) {
+  if (eng.playing) {
+    cv.fillRoundRect(x, y, w, h, h / 2, C_MINT);
+    cv.fillTriangle(x + 6, y + 3, x + 6, y + h - 4, x + 13, y + h / 2, C_BG);
+    txtS(x + 18, y + (h - 8) / 2, "PLAYING", C_BG, 1);
+  } else {
+    cv.fillRoundRect(x, y, w, h, h / 2, C_BG);
+    cv.drawRoundRect(x, y, w, h, h / 2, C_LAV);
+    cv.fillRect(x + 6, y + h / 2 - 3, 7, 7, C_LAV);
+    txtS(x + 18, y + (h - 8) / 2, "STOPPED", C_LAV, 1);
+  }
+}
+
+// big = the beat screens (name, play state, tempo in large type). Small = the Tune and Help screens, which need the room.
+void drawHeader(bool big) {
+  const String nm = A.draft ? String("Draft") : String(eng.song.name[0] ? eng.song.name : "New beat");
+  const String bpm = String((int)eng.song.bpm);
+  if (big) {
+    const int sc = nm.length() <= 6 ? 2 : 1;
+    const String shown = clip(nm, sc == 2 ? 6 : 13);
+    txtS(6, sc == 2 ? 3 : 7, shown, C_FG, sc);
+    if (A.dirty) cv.fillCircle(6 + textW(shown, sc) + 5, 10, 2, C_AMBER);  // unsaved
+    drawStatePill(98, 3, 66, 14);
+    txtS(213 - textW(bpm, 2), 3, bpm, (fxOn() && A.fxTempo) ? C_MINT : C_FG, 2);
+    txtS(216, 11, "BPM", C_DIM, 1);
+    cv.drawFastHLine(0, 20, SCREEN_W, C_LINE);
+  } else {
+    txtS(4, 3, clip(nm, 9) + (A.dirty ? "*" : ""), A.dirty ? C_AMBER : C_FG, 1);
+    if (eng.playing) {
+      cv.fillTriangle(84, 2, 84, 10, 91, 6, C_MINT);
+      txtS(96, 3, "PLAYING", C_MINT, 1);
+    } else {
+      cv.fillRect(84, 3, 7, 7, C_LAV);
+      txtS(96, 3, "STOPPED", C_LAV, 1);
+    }
+    if (muted) txtS(146, 3, "MUTED", C_AMBER, 1);
+    txtS(238 - textW(bpm + " BPM", 1), 3, bpm + " BPM", C_FG, 1);
+    cv.drawFastHLine(0, 12, SCREEN_W, C_LINE);
+  }
+}
+
+String stateLine() {  // the grid screen's one line about the selected step
   const int r = A.row, s = A.step;
   const bool on = cellOn(pat(), r, s);
-  String head = String(ROWS[r].name) + ", step " + (s + 1) + ": ";
-  if (isDrumRow(r)) return head + (on ? "ON. Enter turns it off." : "off. Enter turns it on.");
-  if (!on) return head + "off. Enter adds a note.";
+  const String head = String(ROWS[r].name) + ", step " + (s + 1) + ": ";
+  if (!on) return head + "off";
+  if (isDrumRow(r)) return head + "on";
   const SynthCell &c = pat().synth[r - NUM_DRUMS][s];
   char nb[8];
   noteLabel(c.note, c.octave, nb);
-  return head + nb + (c.accent ? " accent" : "") + (c.slide ? " glide" : "") + ". [ ] changes it.";
+  return head + nb + (c.accent ? " accent" : "") + (c.slide ? " glide" : "");
 }
 
-void drawCoach() {  // the walkthrough replaces the key legend while it is on
-  static const char *const L1[5] = {"Press SPACE to play the starter beat.", "Move around the grid with ; . , /", "Press ENTER to add or remove a sound", "Press = to go faster, - to go slower.", "Press S to save your beat in a slot."};
-  static const char *const L2[5] = {"Press SPACE again to stop it.", "(the keys with arrows printed on them)", "on the selected step. You will hear it.", "That is the Speed, in beats per minute.", "Esc leaves. H shows every key."};
+void drawCoach(int y0) {  // the walkthrough replaces the buttons and key lines while it is on
+  static const char *const L1[5] = {"Press SPACE to play the starter beat.", "Press / to move to the next step.", "Press ENTER to add or remove a sound.", "Press = for faster, - for slower.", "Press S to save your beat."};
+  static const char *const L2[5] = {"Press SPACE again to stop it.", "; and . pick another sound.", "You will hear it on that step.", "That is the tempo, in beats per minute.", "Esc leaves. H shows every key."};
   const int t = A.tour - 1;
-  cv.fillRect(0, 94, SCREEN_W, 30, 0x0210);
-  cv.drawRect(0, 94, SCREEN_W, 30, C_INFO);
-  txt(3, 96, String("WALKTHROUGH ") + A.tour + "/5", C_INFO);
-  txt(130, 96, "Esc = skip it", C_DIM);
-  txt(3, 106, L1[t], TFT_WHITE);
-  txt(3, 115, L2[t], C_DIM);
+  const int h = 135 - y0 - 1;
+  cv.fillRoundRect(4, y0, 232, h, 4, C_PANEL);
+  cv.drawRoundRect(4, y0, 232, h, 4, C_LAV);
+  txtS(10, y0 + 3, String("WALKTHROUGH ") + A.tour + "/5", C_LAV, 1);
+  txtS(236 - 6 - textW("Esc skip", 1), y0 + 3, "Esc skip", C_DIM, 1);
+  txtS(10, y0 + 12, L1[t], C_FG, 1);
+  txtS(10, y0 + 21, L2[t], C_DIM, 1);
 }
 
-void drawBeat() {
-  cv.fillSprite(TFT_BLACK);
-  drawHeader();
-  const bool pl = eng.playing;
-  const int head = pl ? eng.lastStep.load() : -1;
-  constexpr int GX = 41, GY = 22, PITCH = 12, RH = 10;
-  auto cx = [&](int s) { return GX + s * PITCH + s / 4; };
-  // part + step numbers
-  txt(1, 14, String("Part ") + (char)('A' + eng.curPattern.load() % NUM_PATTERNS), C_DIM);
+// The key lines under the beat screens. Line 2 is the same everywhere; line 1 is the play / edit keys, or a message about what the last key did (3 s).
+bool msgOn() { return A.msg.length() && (int32_t)(millis() - A.msgUntil) < 0; }
+void drawNavKeys(int y) {
+  int x = keyHint(6, y, "; .", "sound");
+  x = keyHint(x, y, ", /", "step");
+  x = keyHint(x, y, "H", "help");
+  keyHint(x, y, "Esc", "exit");
+}
+void drawPlayKeys(int y, bool grid) {
+  int x = keyHint(6, y, "Space", "play/stop");
+  x = keyHint(x, y, "Enter", "on/off");
+  keyHint(x, y, "Tab", grid ? "focus" : "grid");
+}
+
+// A sound's character as a little picture: bars whose height follows how that sound dies away. Purely decorative, never a measurement.
+float waveAmp(int lane, int i, int n) {
+  const float t = (float)i / (float)n;
+  const float j = (float)(((uint32_t)(i + 3) * 2654435761u) >> 24) / 255.0f;  // fixed pseudo-random 0..1
+  switch (lane) {
+    case 0: return expf(-3.0f * t) * (0.65f + 0.35f * j);                                  // kick: a thump that falls away
+    case 1: return expf(-3.5f * t) * (0.35f + 0.65f * j);                                  // snare: a noisy crack
+    case 2: return expf(-10.0f * t) * (0.5f + 0.5f * j);                                   // hi-hat: a tiny tick
+    case 3: {                                                                               // clap: three quick slaps, then a tail
+      const float spike = (i % 9 < 2) ? 1.0f : 0.3f;
+      return (t < 0.3f ? spike : 0.3f * expf(-5.0f * (t - 0.3f))) * (0.7f + 0.3f * j);
+    }
+    case 4: return fabsf(sinf(6.2832f * 2.2f * t)) * expf(-1.0f * t) * 0.9f + 0.08f;      // bass: a slow rounded hum
+    case 5: return ((i / 4) % 2 ? 0.35f : 0.65f) * expf(-0.8f * t);                       // lead: steady, blocky
+    default: return fabsf(sinf(6.2832f * 5.0f * t)) * expf(-2.4f * t) * 0.9f + 0.05f;    // bell: bright ring
+  }
+}
+void drawWave(int x, int y, int w, int h, int lane, uint16_t col) {
+  const int n = w / 3;
+  for (int i = 0; i < n; i++) {
+    int bh = (int)(waveAmp(lane, i, n) * (h / 2));
+    if (bh < 1) bh = 1;
+    cv.fillRect(x + i * 3, y + h / 2 - bh, 2, bh * 2, col);
+  }
+}
+
+void drawButton(int x, int y, int w, int h, const char *key, const char *label, bool lit, uint16_t labelCol) {
+  cv.fillRoundRect(x, y, w, h, 3, lit ? C_LAV : C_PANEL);
+  const int ty = y + (h - 8) / 2;
+  txtS(x + 5, ty, key, lit ? C_BG : C_LAV, 1);
+  txtS(x + 5 + (int)std::strlen(key) * 6 + 4, ty, label, lit ? C_BG : labelCol, 1);
+}
+
+// ---- Sound Focus: the default screen. One sound at a time, with room to see what it is, and the 16 steps under it. ------------------------
+void drawFocus() {
+  cv.fillSprite(C_BG);
+  drawHeader(true);
+  const int r = A.row;
+  const bool silent = muted || laneOff(r);
+  const int head = eng.playing ? eng.lastStep.load() : -1;
+  const bool hitNow = head >= 0 && cellOn(pat(), r, head);
+
+  // the sound card
+  cv.fillRoundRect(6, 24, 228, 36, 5, C_PANEL);
+  txtS(14, 28, ROWS[r].name, silent ? C_LAV_DIM : C_LAV, 2);
+  txtS(14, 47, ROWS[r].blurb, C_DIM, 1);
+  drawWave(116, 28, 93, 28, r, hitNow ? C_FG : (silent ? C_MINT_DIM : C_MINT));
+  cv.fillTriangle(221, 33, 229, 33, 225, 28, C_DIM);  // ; and . change the sound
+  cv.fillTriangle(221, 51, 229, 51, 225, 56, C_DIM);
+
+  // what is being edited
+  String left = String("EDITING ") + upper(ROWS[r].name);
+  const uint8_t part = eng.curPattern.load() % NUM_PATTERNS;
+  if (part) left += String(", PART ") + (char)('A' + part);
+  txtS(8, 64, left, C_DIM, 1);
+  String right = String("step ") + (A.step + 1);
+  if (!isDrumRow(r) && cellOn(pat(), r, A.step)) {
+    char nb[8];
+    const SynthCell &c = pat().synth[r - NUM_DRUMS][A.step];
+    noteLabel(c.note, c.octave, nb);
+    right += String(" is ") + nb;
+  }
+  right += String(", ") + laneHits(r) + " hits";
+  txtS(232 - textW(right, 1), 64, right, C_DIM, 1);
+
+  // the 16 steps. A filled lavender block is a sound that will play; a hollow block is silence; a white double frame is you;
+  // an amber triangle and amber block is the music itself.
+  constexpr int SY = 79, SW = 11, SH = 14;
+  auto cx = [](int s) { return 11 + s * 13 + (s / 4) * 3; };
+  if (head >= 0) cv.fillTriangle(cx(head) + 1, 73, cx(head) + 9, 73, cx(head) + 5, 78, C_AMBER);
   for (int s = 0; s < NUM_STEPS; s++) {
     const int x = cx(s);
-    if (s == head) {
-      cv.fillTriangle(x + 1, 15, x + 10, 15, x + 5, 21, C_OK);  // play head marker
-    } else if (s == A.step) {
-      cv.fillRect(x - 1, 14, 13, 8, TFT_WHITE);
-      txt(x + (s >= 9 ? 0 : 3), 14, String(s + 1), TFT_BLACK);
-    } else if (s % 4 == 0) {
-      txt(x + (s >= 9 ? 0 : 3), 14, String(s + 1), C_DIM);
+    const bool on = cellOn(pat(), r, s);
+    if (on) {
+      cv.fillRoundRect(x, SY, SW, SH, 2, s == head ? C_AMBER : (silent ? C_LAV_DIM : C_LAV));
     } else {
-      cv.drawPixel(x + 5, 18, C_FAINT);
+      cv.fillRoundRect(x, SY, SW, SH, 2, C_EMPTY);
+      cv.drawRoundRect(x, SY, SW, SH, 2, s % 4 == 0 ? C_EDGE : C_LINE);
+      if (s == head) cv.drawRoundRect(x, SY, SW, SH, 2, C_AMBER);
     }
   }
-  // play head column tint
-  if (head >= 0) cv.fillRect(cx(head) - 1, GY - 1, 13, RH * NUM_ROWS, 0x0320);
-  const bool mutedAll = muted;
+  {
+    const int x = cx(A.step);
+    const uint16_t cc = fxOn() && A.fxStep ? A.fxCol : C_FG;
+    const int o = fxOn() && A.fxStep ? 3 : 2;
+    cv.drawRoundRect(x - o, SY - o, SW + 2 * o, SH + 2 * o, 3, cc);
+    cv.drawRoundRect(x - o + 1, SY - o + 1, SW + 2 * o - 2, SH + 2 * o - 2, 3, cc);
+  }
+
+  if (A.tour) {
+    drawCoach(97);
+  } else {
+    int bx = 11;
+    const struct {
+      const char *k;
+      const char *l;
+      int id;
+    } B[4] = {{"C", "SOUND", 0}, {"-/=", "TEMPO", 1}, {"9/0", muted ? "MUTED" : "VOL", 2}, {"S", "SAVE", 3}};
+    for (int i = 0; i < 4; i++) {
+      const int w = 10 + (int)std::strlen(B[i].k) * 6 + 4 + (int)std::strlen(B[i].l) * 6;
+      drawButton(bx, 98, w, 13, B[i].k, B[i].l, fxOn() && A.fxBtn == B[i].id, (B[i].id == 2 && muted) ? C_AMBER : C_FG);
+      bx += w + 5;
+    }
+    if (msgOn()) txtS(6, 114, clip(A.msg, 38), A.msgColor, 1);
+    else drawPlayKeys(114, false);
+    drawNavKeys(124);
+  }
+  ui::flush();
+}
+
+// ---- Step Grid: every sound at once, for seeing the whole beat. ---------------------------------------------------------------------
+void drawGrid() {
+  cv.fillSprite(C_BG);
+  drawHeader(true);
+  const int head = eng.playing ? eng.lastStep.load() : -1;
+  constexpr int X0 = 40, GY = 33, PITCH = 12, RH = 10;
+  auto cx = [](int s) { return X0 + s * PITCH + (s / 4) * 2; };
+  if (head >= 0) {
+    cv.fillRect(cx(head) - 1, GY - 2, 12, RH * NUM_ROWS + 1, C_HEAD_BG);
+    cv.fillTriangle(cx(head), 22, cx(head) + 9, 22, cx(head) + 4, 28, C_AMBER);
+  }
+  for (int b = 0; b < 4; b++)
+    if (b * 4 != head) txtS(cx(b * 4) + 2, 23, String(b + 1), C_DIM, 1);  // beat numbers
   for (int r = 0; r < NUM_ROWS; r++) {
     const int y = GY + r * RH;
-    bool off = r < NUM_DRUMS ? eng.song.drumMute : eng.song.synthMute[r - NUM_DRUMS];
-    uint16_t col = (off || mutedAll) ? C_FAINT : ROWS[r].col;
-    if (r == A.row) {
-      cv.fillRect(0, y, 40, 9, ROWS[r].col);
-      txt(2, y + 1, ROWS[r].name, TFT_BLACK);
-    } else {
-      txt(2, y + 1, ROWS[r].name, off ? C_FAINT : ROWS[r].col);
-    }
+    const bool sel = r == A.row;
+    const bool silent = muted || laneOff(r);
+    if (sel) cv.fillRoundRect(0, y - 1, 39, 10, 3, C_LAV);
+    txtS(2, y, ROWS[r].name, sel ? C_BG : C_DIM, 1);
+    const uint16_t onCol = silent ? (sel ? C_LAV_DIM : C_MINT_DIM) : (sel ? C_LAV : C_MINT);
     for (int s = 0; s < NUM_STEPS; s++) {
       const int x = cx(s);
-      const bool on = cellOn(pat(), r, s);
-      const bool hit = on && s == head;
-      if (on) {
-        cv.fillRect(x, y, 11, 9, hit ? TFT_WHITE : col);
-        cv.fillRect(x + 4, y + 3, 3, 3, TFT_BLACK);  // dot: "on" is a filled box with a dot, "off" is an empty box
+      if (cellOn(pat(), r, s)) {
+        cv.fillRoundRect(x, y, 10, 8, 2, s == head ? C_AMBER : onCol);
       } else {
-        cv.drawRect(x, y, 11, 9, s % 4 == 0 ? 0x6B4D : C_FAINT);
-      }
-      if (r == A.row && s == A.step) {
-        cv.drawRect(x - 1, y - 1, 13, 11, TFT_WHITE);
-        cv.drawRect(x - 2, y - 2, 15, 13, TFT_WHITE);
+        cv.fillRoundRect(x, y, 10, 8, 2, C_EMPTY);
+        cv.drawRoundRect(x, y, 10, 8, 2, s % 4 == 0 ? C_EDGE : C_LINE);
       }
     }
   }
-  cv.drawFastHLine(0, 93, SCREEN_W, C_LINE);
+  {
+    const int x = cx(A.step), y = GY + A.row * RH;
+    const uint16_t cc = fxOn() && A.fxStep ? A.fxCol : C_FG;
+    cv.drawRoundRect(x - 2, y - 2, 14, 12, 3, cc);
+    cv.drawRoundRect(x - 1, y - 1, 12, 10, 2, cc);
+  }
   if (A.tour) {
-    drawCoach();
+    drawCoach(103);
   } else {
-    String line;
-    uint16_t c1;
-    if (A.msg.length() && (int32_t)(millis() - A.msgUntil) < 0) {
-      line = A.msg;
-      c1 = A.msgColor;
-    } else {
-      line = rowStateLine();
-      c1 = cellOn(pat(), A.row, A.step) ? ROWS[A.row].col : TFT_WHITE;
-    }
-    txt(2, 96, clip(line, 39), c1);
-    int x = keyHint(2, 106, "Space", "play/stop");
-    x = keyHint(x, 106, "Enter", "on/off");
-    keyHint(x, 106, "Esc", "exit");
-    x = keyHint(2, 115, "; . , /", "move");
-    x = keyHint(x, 115, "-/=", "speed");
-    x = keyHint(x, 115, "9/0", "vol");
-    keyHint(x, 115, "M", "mute");
+    if (msgOn()) txtS(6, 106, clip(A.msg, 38), A.msgColor, 1);
+    else if (muted) txtS(6, 106, "Muted. Press M to turn sound back on.", C_AMBER, 1);
+    else txtS(6, 106, clip(stateLine(), 38), C_FG, 1);
+    drawPlayKeys(116, true);
+    drawNavKeys(125);
   }
-  cv.fillRect(0, 124, SCREEN_W, 11, 0x0841);
-  int x = keyHint(2, 126, "N", "New");
-  x = keyHint(x, 126, "O", "Open");
-  x = keyHint(x, 126, "S", "Save");
-  x = keyHint(x, 126, "H", "Help");
-  keyHint(x, 126, "Tab", "Sound");
   ui::flush();
 }
 
@@ -467,15 +613,15 @@ const char *const SET_ABOUT[NUM_SET] = {"", "Low = soft and dull. High = sharp."
 void drawBar(int x, int y, int w, int h, float v, uint16_t col) {
   if (v < 0) v = 0;
   if (v > 1) v = 1;
-  cv.drawRect(x, y, w, h, 0x6B4D);
+  cv.drawRect(x, y, w, h, C_EDGE);
   cv.fillRect(x + 1, y + 1, (int)((w - 2) * v), h - 2, col);
 }
 
-void drawSound() {
-  cv.fillSprite(TFT_BLACK);
-  drawHeader();
+void drawTune() {
+  cv.fillSprite(C_BG);
+  drawHeader(false);
   const int r = A.row;
-  const uint16_t col = ROWS[r].col;
+  const uint16_t col = C_LAV;
   txt(4, 15, String("TUNE THE SOUND: ") + ROWS[r].name, col);
   if (!isDrumRow(r)) {
     const int t = r - NUM_DRUMS;
@@ -484,8 +630,8 @@ void drawSound() {
     int y = 27;
     for (int i = 0; i < NUM_SET; i++) {
       const bool sel = i == A.soundSel;
-      if (sel) cv.fillRect(0, y - 1, 142, 10, 0x0210);
-      txt(7, y, SET_NAME[i], sel ? TFT_WHITE : C_DIM);
+      if (sel) cv.fillRect(0, y - 1, 142, 10, C_PANEL);
+      txt(7, y, SET_NAME[i], sel ? C_FG : C_DIM);
       if (i == 0) {
         txt(72, y, WAVE_LONG[p.waveform % W_COUNT], col);
       } else if (i == 6) {
@@ -497,10 +643,10 @@ void drawSound() {
       y += 10;
     }
     String about = A.soundSel == 0 ? String(WAVE_ABOUT[p.waveform % W_COUNT]) : String(SET_ABOUT[A.soundSel]);
-    txt(2, 98, clip(about, 39), TFT_WHITE);
+    txt(2, 98, clip(about, 39), C_FG);
     // live shape and levels on the right
     const int sx = 150, sy = 15, sw = 86, sh = 44;
-    cv.drawRect(sx, sy, sw, sh, 0x6B4D);
+    cv.drawRect(sx, sy, sw, sh, C_EDGE);
     const int midY = sy + sh / 2;
     cv.drawFastHLine(sx, midY, sw, C_LINE);
     uint16_t head = eng.scopeHead.load(std::memory_order_acquire);
@@ -511,43 +657,45 @@ void drawSound() {
     }
     txt(sx, sy + sh + 3, eng.playing ? "live shape" : "Enter: hear", C_DIM);
   } else {
-    txt(4, 29, "Drums have one built-in sound each,", TFT_WHITE);
-    txt(4, 39, "so there is nothing to tune here.", TFT_WHITE);
+    txt(4, 29, "Drums have one built-in sound each,", C_FG);
+    txt(4, 39, "so there is nothing to tune here.", C_FG);
     txt(4, 55, String("All drums: ") + (eng.song.drumMute ? "MUTED" : "playing"), eng.song.drumMute ? C_WARN : C_OK);
-    txt(4, 65, "(Left / Right turns them on or off)", C_DIM);
-    txt(4, 81, "To tune a sound, go back (Tab) and", C_DIM);
+    txt(4, 65, "(, / turns them on or off)", C_DIM);
+    txt(4, 81, "To tune a sound, go back (Esc) and", C_DIM);
     txt(4, 90, "pick Bass, Lead or Bell with ; .", C_DIM);
   }
-  txt(2, 108, A.row >= NUM_DRUMS ? "; . pick a setting    , / change it" : "Enter = hear this drum", C_DIM);
-  int x = keyHint(2, 117, "Enter", "hear it");
-  x = keyHint(x, 117, "Space", "play/stop");
-  keyHint(x, 117, "-/=", "speed");
-  cv.fillRect(0, 124, SCREEN_W, 11, 0x0841);
-  keyHint(2, 126, "Tab", "back to beat");
-  keyHint(120, 126, "Esc", "back");
+  if (A.row >= NUM_DRUMS) {
+    const int x = keyHint(2, 105, "; .", "pick a setting");
+    keyHint(x, 105, ", /", "change it");
+  }
+  const int x = keyHint(2, 114, "Enter", "hear it");
+  keyHint(x, 114, "Space", "play/stop");
+  cv.fillRect(0, 124, SCREEN_W, 11, C_PANEL);
+  keyHint(2, 126, "Esc", "back to the beat");
   ui::flush();
 }
 
 // ---- controls guide ---------------------------------------------------------------------------------------------------------------------
 void drawHelp() {
-  cv.fillSprite(TFT_BLACK);
-  drawHeader();
-  static const char *const K1[8] = {"Space", "; . , /", "Enter", "- =", "9 0", "[ ]", "Tab", "Bksp"};
-  static const char *const D1[8] = {"play / stop", "move around the grid", "step on / off", "slower / faster (BPM)", "volume down / up, M mute", "change a Bass/Lead/Bell note", "tune the sound (advanced)", "clear this sound's row"};
-  static const char *const K2[8] = {"N", "O", "S", "P", "A  G", "Esc", "Opt / G0", "Enter"};
-  static const char *const D2[8] = {"New: pick a starter beat", "Open a saved beat", "Save, with a name (8 slots)", "Part A B C D (4 loops)", "accent / glide a melody note", "leave; asks if unsaved", "leave; keeps a draft", "replay the walkthrough"};
+  cv.fillSprite(C_BG);
+  drawHeader(false);
+  static const char *const K1[8] = {"Space", "; .", ", /", "Enter", "- =", "9 0", "M", "C"};
+  static const char *const D1[8] = {"play / stop", "pick a sound (up / down)", "move along the steps", "step on / off", "tempo slower / faster (BPM)", "volume down / up", "mute everything", "choose a sound from a list"};
+  static const char *const K2[8] = {"S", "O", "N", "Tab", "T", "[ ]", "A G P", "Esc Opt"};
+  static const char *const D2[8] = {"save with a name (8 slots)", "open a saved beat", "new: pick a starter beat", "step grid / back to focus", "tune a sound (advanced)", "change a melody note", "accent, glide, part A-D", "leave; unsaved work is kept"};
   const bool p2 = A.helpPage == 1;
-  txt(3, 15, p2 ? "SAVING AND MORE   (2/2)" : "THE KEYS   (1/2)", C_INFO);
-  txt(168, 15, ", / flip", C_DIM);
-  int y = 27;
+  txt(3, 17, p2 ? "SAVING AND MORE   (2/2)" : "THE KEYS   (1/2)", C_LAV);
+  txt(190, 17, ", / flip", C_DIM);
+  int y = 29;
   for (int i = 0; i < 8; i++) {
     txt(3, y, p2 ? K2[i] : K1[i], C_KEY);
-    txt(66, y, p2 ? D2[i] : D1[i], TFT_WHITE);
+    txt(66, y, p2 ? D2[i] : D1[i], C_FG);
     y += 11;
   }
-  cv.fillRect(0, 124, SCREEN_W, 11, 0x0841);
-  keyHint(2, 126, "Esc", "back to beat");
-  keyHint(120, 126, ", /", "flip page");
+  cv.fillRect(0, 124, SCREEN_W, 11, C_PANEL);
+  int fx = keyHint(2, 126, "Esc", "back");
+  fx = keyHint(fx, 126, ", /", "flip page");
+  keyHint(fx, 126, "Enter", "walkthrough");
   ui::flush();
 }
 
@@ -558,13 +706,14 @@ void drawScreen() {
   String nm = eng.song.name;
   nm.replace(",", ";");
   nm.replace("=", ":");
-  static const char *const VN[3] = {"beat", "sound", "help"};
+  static const char *const VN[4] = {"focus", "grid", "tune", "help"};
   ui::setDetail(String("view=") + VN[A.view] + ",row=" + ROWS[A.row].name + ",step=" + (A.step + 1) + ",on=" + on + ",play=" + (int)eng.playing + ",head=" + (int)eng.lastStep.load() + ",bpm=" + (int)eng.song.bpm +
                 ",vol=" + (int)volLevel + ",mute=" + (int)muted + ",dirty=" + (int)A.dirty + ",slot=" + A.slot + ",draft=" + (int)A.draft + ",tour=" + (int)A.tour + ",store=" + (int)A.storageOk +
                 ",part=" + (char)('A' + eng.curPattern.load() % NUM_PATTERNS) + ",set=" + (int)A.soundSel + ",name=" + nm);
   switch (A.view) {
-    case V_BEAT: drawBeat(); break;
-    case V_SOUND: drawSound(); break;
+    case V_FOCUS: drawFocus(); break;
+    case V_GRID: drawGrid(); break;
+    case V_TUNE: drawTune(); break;
     case V_HELP: drawHelp(); break;
   }
 }
@@ -639,18 +788,71 @@ bool storageGuard(const char *what) {
   return false;
 }
 
+// One screen for saving: type the name, pick one of the 8 slots. Returns true with `slot` and `name` set, false if cancelled.
+bool saveScreen(int &slot, String &name) {
+  scanSlots();
+  slot = A.slot >= 0 ? A.slot : 0;
+  if (A.slot < 0)
+    for (int i = 0; i < NUM_SLOTS; i++)
+      if (!A.info[i].exists) { slot = i; break; }
+  name = eng.song.name[0] ? String(eng.song.name) : String("My beat");
+  while (true) {
+    ui::setScreen("tracker");
+    ui::setDetail(String("view=save,sel=") + (slot + 1) + ",len=" + name.length());
+    cv.fillScreen(ui::BG);
+    ui::header("SAVE YOUR BEAT");
+    ui::text(8, 20, "NAME", ui::DIM);
+    ui::textRight(232, 20, String(name.length()) + "/" + NAME_LEN, ui::DIM);
+    cv.fillRoundRect(6, 30, 228, 24, 5, ui::PANEL);
+    cv.drawRoundRect(6, 30, 228, 24, 5, ui::ACC);
+    ui::text(14, 34, name + "_", ui::FG, 2);
+    ui::text(8, 62, "SLOT", ui::DIM);
+    for (int i = 0; i < NUM_SLOTS; i++) {
+      const int x = 10 + i * 28, y = 72;
+      const bool used = A.info[i].exists;
+      if (used) cv.fillRoundRect(x, y, 24, 22, 3, ui::GAME);
+      else cv.drawRoundRect(x, y, 24, 22, 3, ui::LINE);
+      ui::text(x + 6, y + 3, String(i + 1), used ? ui::BG : ui::DIM, 2);
+      if (i == slot) {
+        cv.drawRoundRect(x - 3, y - 3, 30, 28, 4, ui::FG);
+        cv.drawRoundRect(x - 2, y - 2, 28, 26, 3, ui::FG);
+      }
+    }
+    if (A.info[slot].exists)
+      ui::text(8, 102, clip(String("Slot ") + (slot + 1) + " holds \"" + slotLabel(slot) + "\". Saving replaces it.", 38), ui::WARN);
+    else
+      ui::text(8, 102, String("Slot ") + (slot + 1) + " is empty.", ui::FG);
+    ui::text(8, 112, "Kept on this deck. No account needed.", ui::DIM);
+    ui::footer("Enter save  Tab slot  Esc back");
+    ui::flush();
+    ui::Key k;
+    while (!ui::pollKey(k)) delay(8);  // raw keys: ; . , / are ordinary characters in a name
+    if (k.t == ui::Key::Esc || k.t == ui::Key::Home) {
+      if (k.t == ui::Key::Home) ui::injectKey(k);
+      return false;
+    }
+    if (k.t == ui::Key::Tab || k.t == ui::Key::Right) slot = (slot + 1) % NUM_SLOTS;
+    else if (k.t == ui::Key::Left) slot = (slot + NUM_SLOTS - 1) % NUM_SLOTS;
+    else if (k.t == ui::Key::Back) { if (name.length()) name.remove(name.length() - 1); }
+    else if (k.t == ui::Key::Char) { if ((unsigned char)k.c >= 0x20 && (unsigned char)k.c < 0x7F && (int)name.length() < NAME_LEN) name += k.c; }
+    else if (k.t == ui::Key::Enter) {
+      if (!name.length()) name = "My beat";
+      const SlotInfo &si = A.info[slot];
+      if (si.exists) {
+        const String ow = String("Replace slot ") + (slot + 1) + "?";
+        if (!ui::confirm(ow.c_str(), String("Slot ") + (slot + 1) + " already holds " + (si.res == LoadResult::Ok ? String("\"") + si.name + "\"" : String("a damaged file")) + ". Replace it with this beat?")) continue;
+      }
+      return true;
+    }
+  }
+}
+
 // Save into a slot the user picks. Returns true only if the beat was written and verified.
 bool doSaveFlow() {
   if (!storageGuard("save beats")) return false;
-  const int slot = slotPicker(true);
-  if (slot < 0) return false;
-  const SlotInfo &si = A.info[slot];
-  if (si.exists) {
-    const String ow = String("Overwrite slot ") + (slot + 1);
-    if (!ui::confirm(ow.c_str(), String("Slot ") + (slot + 1) + " already holds " + (si.res == LoadResult::Ok ? String("\"") + si.name + "\"" : String("a damaged file")) + ". Replace it with this beat?")) return false;
-  }
-  String name = eng.song.name[0] ? String(eng.song.name) : String("My beat");
-  if (!ui::textInput("NAME YOUR BEAT", "Up to 12 letters or numbers:", name, NAME_LEN)) return false;
+  int slot = 0;
+  String name;
+  if (!saveScreen(slot, name)) return false;
   sanitizeName(name.c_str(), eng.song.name);
   String err;
   if (!saveSlotFile(slot, err)) {
@@ -791,6 +993,44 @@ void previewRow(int r) {
   }
 }
 
+// "C": every sound in a list with a line about each. Moving the highlight plays the sound, so you hear it before you pick it.
+void chooseSound() {
+  int sel = A.row;
+  while (true) {
+    ui::setScreen("tracker");
+    ui::setDetail(String("view=choose,sel=") + (sel + 1));
+    cv.fillScreen(ui::BG);
+    ui::header("CHOOSE A SOUND");
+    const int top = constrain(sel - 2, 0, NUM_ROWS - 5);
+    for (int i = 0; i < 5; i++) {
+      const int r = top + i, y = 23 + i * 18;
+      const bool on = r == sel;
+      if (on) {
+        cv.fillRoundRect(3, y - 2, 234, 17, 3, ui::ACC_BG);
+        cv.fillRect(3, y, 2, 13, ui::ACC);
+      }
+      ui::text(14, y, ROWS[r].name, on ? ui::ACC : ui::FG, 2);
+      ui::text(104, y + 4, ROWS[r].blurb, ui::DIM);
+      if (r == A.row) cv.fillCircle(226, y + 6, 3, ui::ACC);  // the sound you are editing now
+    }
+    if (top > 0) cv.fillTriangle(232, 20, 238, 20, 235, 16, ui::DIM);
+    if (top + 5 < NUM_ROWS) cv.fillTriangle(232, 112, 238, 112, 235, 116, ui::DIM);
+    ui::footer("; . hear it  Enter use it  Esc back");
+    ui::flush();
+    ui::Key k;
+    while (!ui::pollNav(k)) delay(8);
+    if (k.t == ui::Key::Up || k.t == ui::Key::Down) {
+      sel = k.t == ui::Key::Up ? (sel > 0 ? sel - 1 : NUM_ROWS - 1) : (sel < NUM_ROWS - 1 ? sel + 1 : 0);
+      previewRow(sel);
+    } else if (k.t == ui::Key::Enter) {
+      A.row = (uint8_t)sel;
+      return;
+    } else if (k.t == ui::Key::Esc || k.t == ui::Key::Home) {
+      return;
+    }
+  }
+}
+
 void toggleStep() {
   const int r = A.row, s = A.step;
   const uint8_t cp = eng.curPattern.load() % NUM_PATTERNS;
@@ -798,7 +1038,7 @@ void toggleStep() {
   if (isDrumRow(r)) {
     toggleDrum(eng.song, cp, s, r);
     if (!wasOn) previewRow(r);
-    say(String(ROWS[r].name) + (wasOn ? " removed from step " : " added to step ") + (s + 1), wasOn ? C_DIM : ROWS[r].col);
+    say(String(ROWS[r].name) + (wasOn ? " removed from step " : " added to step ") + (s + 1), wasOn ? C_DIM : C_MINT);
   } else {
     const int t = r - NUM_DRUMS;
     if (wasOn) {
@@ -810,10 +1050,11 @@ void toggleStep() {
       previewRow(r);
       char nb[8];
       noteLabel(n.note, n.octave, nb);
-      say(String(ROWS[r].name) + " " + nb + " added to step " + (s + 1), ROWS[r].col);
+      say(String(ROWS[r].name) + " " + nb + " added to step " + (s + 1), C_MINT);
     }
   }
   touch();
+  startFx(-1, true, false, wasOn ? C_AMBER : C_MINT);  // the cursor flashes mint for "added" and amber for "removed"
   tourEvent(EV_TOGGLE);
 }
 
@@ -836,7 +1077,7 @@ void changeNote(int semis) {
   eng.requestPreview(t, c.note, c.octave);
   char nb[8];
   noteLabel(c.note, c.octave, nb);
-  say(String(ROWS[A.row].name) + " step " + (A.step + 1) + " is now " + nb, ROWS[A.row].col);
+  say(String(ROWS[A.row].name) + " step " + (A.step + 1) + " is now " + nb, C_MINT);
   touch();
 }
 
@@ -844,8 +1085,9 @@ void setSpeed(int delta) {
   int b = (int)eng.song.bpm + delta;
   b = constrain(b, BPM_MIN, BPM_MAX);
   eng.song.bpm = (uint16_t)b;
-  say(String("Speed ") + b + " BPM" + (delta > 0 ? " (faster)" : " (slower)"), C_KEY);
+  say(String("Tempo ") + b + " BPM, " + (delta > 0 ? "faster" : "slower"), C_MINT);
   touch();
+  startFx(1, false, true, C_MINT);
   tourEvent(EV_SPEED);
 }
 
@@ -853,8 +1095,8 @@ void setVolume(int delta) {
   volLevel = (uint8_t)constrain((int)volLevel + delta, 0, 10);
   if (volLevel > 0) muted = false;
   applyVolume();
-  say(String("Volume ") + (int)volLevel + " of 10", C_KEY);
-  A.redraw = true;
+  say(String("Volume ") + (int)volLevel + " of 10", C_MINT);
+  startFx(2, false, false, C_MINT);
 }
 
 float clamp01(float v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
@@ -887,7 +1129,12 @@ void moveCursor(int dRow, int dStep) {
   if (dRow) {
     int r = (int)A.row + dRow;
     A.row = (uint8_t)(r < 0 ? NUM_ROWS - 1 : r >= NUM_ROWS ? 0 : r);
-    say(ROWS[A.row].what, ROWS[A.row].col);
+    if (A.view == V_FOCUS) {
+      previewRow(A.row);  // hear the sound you just picked; its name and description are on the card
+      A.msg = "";
+    } else {
+      say(String(ROWS[A.row].name) + ": " + (ROWS[A.row].blurb + 4), C_LAV);  // "Kick: low thump." (skips the leading "The ")
+    }
   }
   if (dStep) {
     int s = (int)A.step + dStep;
@@ -923,8 +1170,8 @@ bool handleKey(const ui::Key &k) {
       say("Walkthrough skipped. H = all the keys.", C_INFO);
       return false;
     }
-    if (!isHome && A.view != V_BEAT) {
-      A.view = V_BEAT;
+    if (!isHome && A.view != V_FOCUS) {
+      A.view = V_FOCUS;
       A.redraw = true;
       return false;
     }
@@ -948,13 +1195,18 @@ bool handleKey(const ui::Key &k) {
     say(muted ? "All sound muted. M turns it back on." : "Sound back on.", muted ? C_WARN : C_OK);
     return false;
   }
-  if (k.t == K::Tab) {
-    A.view = A.view == V_BEAT ? V_SOUND : V_BEAT;
+  if (k.t == K::Tab) {  // Sound Focus <-> Step Grid; from Tune or Help it just goes back to Focus
+    A.view = A.view == V_FOCUS ? V_GRID : V_FOCUS;
+    A.redraw = true;
+    return false;
+  }
+  if (c == 't' && A.view != V_HELP) {  // the advanced settings for a sound
+    A.view = A.view == V_TUNE ? V_FOCUS : V_TUNE;
     A.redraw = true;
     return false;
   }
   if (c == 'h') {
-    A.view = A.view == V_HELP ? V_BEAT : V_HELP;
+    A.view = A.view == V_HELP ? V_FOCUS : V_HELP;
     A.helpPage = 0;
     A.redraw = true;
     return false;
@@ -964,13 +1216,13 @@ bool handleKey(const ui::Key &k) {
     if (dStep) A.helpPage = (uint8_t)(1 - A.helpPage);
     else if (k.t == K::Enter) {
       A.tour = 1;
-      A.view = V_BEAT;
+      A.view = V_FOCUS;
     }
     A.redraw = true;
     return false;
   }
 
-  if (A.view == V_SOUND) {
+  if (A.view == V_TUNE) {
     if (dRow) {
       if (isDrumRow(A.row)) return false;
       A.soundSel = (uint8_t)((A.soundSel + NUM_SET + dRow) % NUM_SET);
@@ -983,7 +1235,7 @@ bool handleKey(const ui::Key &k) {
     return false;
   }
 
-  // ---- Beat screen ----
+  // ---- Sound Focus and Step Grid ----
   if (dRow || dStep) { moveCursor(dRow, dStep); return false; }
   if (k.t == K::Enter) { toggleStep(); return false; }
   if (k.t == K::Back) {
@@ -1026,9 +1278,10 @@ bool handleKey(const ui::Key &k) {
     case 'p': {
       const uint8_t np = (uint8_t)((eng.curPattern.load() + 1) % NUM_PATTERNS);
       eng.curPattern = np;
-      say(String("Part ") + (char)('A' + np) + " of 4. Each part is its own loop.", 0xFBE0);
+      say(String("Part ") + (char)('A' + np) + " of 4. Each part is its own loop.", C_LAV);
       break;
     }
+    case 'c': chooseSound(); A.redraw = true; break;
     case 'n': doNew(); A.redraw = true; break;
     case 'o': doOpen(); A.redraw = true; break;
     case 's': tourEvent(EV_SAVE); doSaveFlow(); A.redraw = true; break;
@@ -1039,13 +1292,12 @@ bool handleKey(const ui::Key &k) {
 
 // "New here?" The first time ever (and never again once answered). Returns after setting A.tour if wanted.
 void offerTour() {
-  drawBeat();
-  cv.fillRect(14, 24, 212, 64, 0x0210);
-  cv.drawRect(14, 24, 212, 64, C_INFO);
-  txt(24, 30, "MAKE A BEAT", C_INFO);
-  txt(24, 43, "A starter beat is loaded.", TFT_WHITE);
-  txt(24, 53, "Want a quick walkthrough?", TFT_WHITE);
-  txt(24, 63, "(5 steps, about 30 seconds)", C_DIM);
+  drawFocus();
+  cv.fillRoundRect(14, 26, 212, 66, 6, C_PANEL);
+  cv.drawRoundRect(14, 26, 212, 66, 6, C_LAV);
+  txtS(24, 32, "MAKE A BEAT", C_LAV, 2);
+  txtS(24, 52, "A starter beat is loaded.", C_FG, 1);
+  txtS(24, 62, "Want a quick walkthrough?", C_FG, 1);
   keyHint(24, 76, "Enter", "show me");
   keyHint(120, 76, "Esc", "skip it");
   ui::setDetail("view=tour-offer");
@@ -1114,14 +1366,20 @@ void runTracker() {
     if (exitReq) break;
 
     uint8_t ls = eng.lastStep.load();
-    if (A.view == V_BEAT && eng.playing && ls != shownStep) A.redraw = true;
+    if ((A.view == V_FOCUS || A.view == V_GRID) && eng.playing && ls != shownStep) A.redraw = true;
     shownStep = ls;
-    if (A.view == V_SOUND && eng.playing && millis() - lastScope > 60) {  // ~16 fps scope
+    if (A.view == V_TUNE && eng.playing && millis() - lastScope > 60) {  // ~16 fps scope
       lastScope = millis();
       A.redraw = true;
     }
     if (A.msg.length() && (int32_t)(millis() - A.msgUntil) >= 0) {
       A.msg = "";
+      A.redraw = true;
+    }
+    if (A.fxUntil && (int32_t)(millis() - A.fxUntil) >= 0) {  // a flash or lit button has run its 0.3 s
+      A.fxUntil = 0;
+      A.fxBtn = -1;
+      A.fxStep = A.fxTempo = false;
       A.redraw = true;
     }
     if (A.redraw) {
