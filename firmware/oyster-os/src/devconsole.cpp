@@ -75,11 +75,11 @@ static void handle(String cmd) {
   cmd.trim();
   if (!cmd.length()) return;
   if (cmd == "help") {
-    Serial.println("DECK help | state | key <up|down|left|right|enter|esc|back|tab|home|g0> [n] | type <text> | shot | led <r> <g> <b> | win");
+    Serial.println("DECK help | state | key <up|down|left|right|enter|esc|back|tab|space|home|g0> [n] | type <text> | shot | led <r> <g> <b> | win");
   } else if (cmd == "state") {
-    Serial.printf("DECK state screen=%s detail=%s home=%d heap=%u minheap=%u batt=%d mood=%d frame=%d focus=%s talk=%d dim=%d sd=%d flash=%d nvs=%d ssidlen=%u led=%d%d pts=%u radio=%d up=%lu\n", ui::screen(),
+    Serial.printf("DECK state screen=%s detail=%s home=%d heap=%u minheap=%u batt=%d mood=%d frame=%d focus=%s talk=%d dim=%d sd=%d flash=%d nvs=%d ssidlen=%u led=%d%d bri=%u pts=%u radio=%d up=%lu\n", ui::screen(),
                   ui::detail().length() ? ui::detail().c_str() : "-", ui::homePending(), (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap(), ui::batteryPercent(), (int)rizzler::mood(), rizzler::frame(),
-                  focus::chip().c_str(), P.talk, ui::dimmed(), storage::sdOk(), storage::flashOk(), P.nvsOk, (unsigned)P.ssid.length(), lights::available(), lights::active(), (unsigned)P.game.points, (int)WiFi.getMode(), millis());
+                  focus::chip().c_str(), P.talk, ui::dimmed(), storage::sdOk(), storage::flashOk(), P.nvsOk, (unsigned)P.ssid.length(), lights::available(), lights::active(), (unsigned)M5Cardputer.Display.getBrightness(), (unsigned)P.game.points, (int)WiFi.getMode(), millis());
   } else if (cmd == "win") {  // victory sound and lights only, without playing a level (hardware check)
     ui::jingle();
     lights::celebrate();
@@ -117,6 +117,7 @@ static void handle(String cmd) {
     else if (name == "esc") k.t = ui::Key::Esc;
     else if (name == "back") k.t = ui::Key::Back;
     else if (name == "tab") k.t = ui::Key::Tab;
+    else if (name == "space") { k.t = ui::Key::Char; k.c = ' '; }
     else if (name == "home") k.t = ui::Key::Home;
     else if (name == "g0") { for (int i = 0; i < n; i++) ui::pressHomeButton(); Serial.println("DECK ok"); return; }  // same path as the physical G0 button
     else { Serial.println("DECK err unknown key"); return; }

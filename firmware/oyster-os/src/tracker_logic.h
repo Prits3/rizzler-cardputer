@@ -68,6 +68,18 @@ void clearCell(Song &s, int pat, int track, int step, uint8_t octave);
 void setNote(Song &s, int pat, int track, int step, uint8_t note, uint8_t octave);  // synth tracks only
 void toggleDrum(Song &s, int pat, int step, int lane);                              // lane 0..3 = K S H C
 
+// ---- friendly helpers for the beginner interface ---------------------------------------------------------------------
+void noteLabel(uint8_t note, uint8_t octave, char *out6);        // "C4", "C#4", "---" for an empty cell
+bool transposeCell(SynthCell &c, int semitones);                 // moves a note up/down, crossing octaves; false (unchanged) if it would leave OCT_MIN..OCT_MAX
+bool cellOn(const Pattern &p, int row, int step);                // rows: 0 Kick, 1 Snare, 2 Hi-hat, 3 Clap, 4 Bass, 5 Lead, 6 Bell
+constexpr int NUM_ROWS = NUM_DRUMS + NUM_SYNTHS;
+
+// Starter beats (pattern A of a fresh song, with matching sounds and speed). Index 0 is an empty grid.
+constexpr int NUM_STARTERS = 5;
+const char *starterName(int i);   // <= NAME_LEN chars: "Empty", "House", "Hip-hop", "Funk", "Acid"
+const char *starterBlurb(int i);  // <= 38 chars, shown in the New-beat list
+void loadStarter(Song &s, int i); // whole song reset: sounds, speed, name, pattern A; parts B-D empty
+
 // ---- sequencer timing ---------------------------------------------------------------------------------------
 // 16th notes. Integer accumulator: every audio sample adds bpm*4; a step is due when it reaches SAMPLE_RATE*60.
 // reset() makes the very next tick fire step 0 immediately. No swing exists (none in upstream either).
@@ -135,6 +147,7 @@ struct Engine {
   bool wasPlaying = false;
 
   void init();                           // defaults + silence
+  // track 0..2 = synth (note, octave); track NUM_SYNTHS + lane = a drum hit (note and octave ignored)
   void requestPreview(int track, uint8_t note, uint8_t octave) {
     preview.store(0x80000000u | ((uint32_t)track << 16) | ((uint32_t)note << 8) | octave, std::memory_order_release);
   }
@@ -171,6 +184,8 @@ LoadResult deserialize(const uint8_t *in, size_t n, Song &out);
 // ---- slots / names ----------------------------------------------------------------------------------------------------
 bool slotPath(int slot, char *buf, size_t cap);     // "/trk/slotN.otk"
 bool slotTmpPath(int slot, char *buf, size_t cap);  // "/trk/slotN.tmp"
+bool draftPath(char *buf, size_t cap);               // "/trk/draft.otk": unsaved work kept when you leave
+bool draftTmpPath(char *buf, size_t cap);            // "/trk/draft.tmp"
 void defaultName(int slot, char *out13);             // "SONG n"
 void sanitizeName(const char *in, char *out13);      // printable ASCII, <= 12 chars, trailing spaces trimmed
 

@@ -433,6 +433,94 @@ static void test_engine_preview_note_plays_when_stopped() {
   TEST_ASSERT_EQUAL_INT(0, peakOf(o));
   TEST_ASSERT_EQUAL_UINT32(0, f.preview.load());  // request consumed either way
 }
+
+// ---- beginner interface helpers and starter beats ---------------------------------------------------------------------------------
+static void test_note_labels_and_transpose() {
+  char b[8];
+  noteLabel(TN_C, 4, b);   TEST_ASSERT_EQUAL_STRING("C4", b);
+  noteLabel(TN_CS, 3, b);  TEST_ASSERT_EQUAL_STRING("C#3", b);
+  noteLabel(TN_B, 7, b);   TEST_ASSERT_EQUAL_STRING("B7", b);
+  noteLabel(TN_EMPTY, 4, b); TEST_ASSERT_EQUAL_STRING("---", b);
+  SynthCell c = {TN_B, 3, false, false};
+  TEST_ASSERT_TRUE(transposeCell(c, 1));  // B3 up one semitone is C4
+  TEST_ASSERT_EQUAL_UINT8(TN_C, c.note);
+  TEST_ASSERT_EQUAL_UINT8(4, c.octave);
+  TEST_ASSERT_TRUE(transposeCell(c, -1));
+  TEST_ASSERT_EQUAL_UINT8(TN_B, c.note);
+  TEST_ASSERT_EQUAL_UINT8(3, c.octave);
+  SynthCell lo = {TN_C, OCT_MIN, false, false};
+  TEST_ASSERT_FALSE(transposeCell(lo, -1));  // refuses, unchanged
+  TEST_ASSERT_EQUAL_UINT8(TN_C, lo.note);
+  TEST_ASSERT_EQUAL_UINT8(OCT_MIN, lo.octave);
+  SynthCell hi = {TN_B, OCT_MAX, false, false};
+  TEST_ASSERT_FALSE(transposeCell(hi, 1));
+  SynthCell e = {TN_EMPTY, 0, false, false};
+  TEST_ASSERT_FALSE(transposeCell(e, 1));
+}
+
+static void test_starter_beats_are_valid_and_audible() {
+  TEST_ASSERT_EQUAL_INT(7, NUM_ROWS);
+  for (int i = 0; i < NUM_STARTERS; i++) {
+    Song s;
+    loadStarter(s, i);
+    TEST_ASSERT_TRUE(std::strlen(starterName(i)) > 0 && std::strlen(starterName(i)) <= (size_t)NAME_LEN);
+    TEST_ASSERT_EQUAL_STRING(starterName(i), s.name);
+    TEST_ASSERT_TRUE(std::strlen(starterBlurb(i)) > 0 && std::strlen(starterBlurb(i)) <= 38);
+    TEST_ASSERT_TRUE(s.bpm >= BPM_MIN && s.bpm <= BPM_MAX);
+    // every starter round-trips through the save format unchanged
+    std::vector<uint8_t> f = fileOf(s);
+    Song back;
+    TEST_ASSERT_TRUE(deserialize(f.data(), f.size(), back) == LoadResult::Ok);
+    TEST_ASSERT_EQUAL_MEMORY(f.data(), fileOf(back).data(), f.size());
+    // notes stay inside the playable range, parts B-D are empty
+    int on = 0;
+    for (int r = 0; r < NUM_ROWS; r++)
+      for (int st = 0; st < NUM_STEPS; st++) on += cellOn(s.patterns[0], r, st);
+    for (int pi = 1; pi < NUM_PATTERNS; pi++)
+      for (int r = 0; r < NUM_ROWS; r++)
+        for (int st = 0; st < NUM_STEPS; st++) TEST_ASSERT_FALSE(cellOn(s.patterns[pi], r, st));
+    for (int t = 0; t < NUM_SYNTHS; t++)
+      for (int st = 0; st < NUM_STEPS; st++) {
+        const SynthCell &c = s.patterns[0].synth[t][st];
+        if (c.note != TN_EMPTY) TEST_ASSERT_TRUE(c.note <= TN_B && c.octave >= OCT_MIN && c.octave <= OCT_MAX);
+      }
+    if (i == 0) {
+      TEST_ASSERT_EQUAL_INT(0, on);
+      continue;
+    }
+    TEST_ASSERT_TRUE(on >= 12);
+    for (int st = 0; st < NUM_STEPS; st += 4) TEST_ASSERT_TRUE(i == 2 || i == 3 || cellOn(s.patterns[0], 0, st));  // house and acid: kick on every beat
+    // it makes sound when played
+    Engine e;
+    e.init();
+    e.song = s;
+    e.playing = true;
+    std::vector<int16_t> o;
+    renderChunks(e, o, 44100 * 2, 256);
+    TEST_ASSERT_TRUE(peakOf(o) > 2000);
+    TEST_ASSERT_TRUE(peakOf(o) <= 12000);
+  }
+  Song bad;
+  loadStarter(bad, 99);  // out of range falls back to Empty
+  TEST_ASSERT_EQUAL_STRING("Empty", bad.name);
+}
+
+static void test_drum_preview_and_draft_paths() {
+  for (int lane = 0; lane < NUM_DRUMS; lane++) {
+    Engine e;
+    e.init();
+    e.requestPreview(NUM_SYNTHS + lane, 0, 0);
+    std::vector<int16_t> o;
+    renderChunks(e, o, 4096, 256);
+    TEST_ASSERT_TRUE_MESSAGE(peakOf(o) > 300, "drum preview is silent");
+  }
+  char p[40], t[40];
+  TEST_ASSERT_TRUE(draftPath(p, sizeof p) && draftTmpPath(t, sizeof t));
+  TEST_ASSERT_EQUAL_STRING("/trk/draft.otk", p);
+  TEST_ASSERT_EQUAL_STRING("/trk/draft.tmp", t);
+  TEST_ASSERT_FALSE(draftPath(p, 5));
+}
+
 static void test_edit_helpers_bounds() {
   Song s;
   defaultSong(s);
@@ -505,6 +593,9 @@ int main() {
   RUN_TEST(test_engine_mutes_stop_and_pattern_select);
   RUN_TEST(test_engine_step_timing_inside_buffers);
   RUN_TEST(test_engine_preview_note_plays_when_stopped);
+  RUN_TEST(test_note_labels_and_transpose);
+  RUN_TEST(test_starter_beats_are_valid_and_audible);
+  RUN_TEST(test_drum_preview_and_draft_paths);
   RUN_TEST(test_edit_helpers_bounds);
   RUN_TEST(test_demo_matches_upstream_shape);
   RUN_TEST(test_result_texts_distinct);

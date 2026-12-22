@@ -45,6 +45,7 @@ void prefsLoad() {
   P.dim = (uint8_t)constrain((int)p.getUChar("dim", 1), 0, 4);
   P.large = p.getBool("large", false);
   P.lights = p.getBool("lights", true);
+  P.trkTour = p.getBool("trkt", false);
   P.talk = (uint8_t)constrain((int)p.getUChar("talk", 0), 0, 2);
   P.ssid = p.getString("ssid", "");
   P.pass = p.getString("pass", "");
@@ -69,6 +70,7 @@ void prefsSave() {
   p.putUChar("dim", P.dim);
   p.putBool("large", P.large);
   p.putBool("lights", P.lights);
+  p.putBool("trkt", P.trkTour);
   p.putUChar("talk", P.talk);
   p.putString("ssid", P.ssid);
   p.putString("pass", P.pass);
@@ -129,4 +131,6 @@ void prefsResetProgress() {
   progressSave();
   gameSave();
   for (int i = 0; i < dk::kLevelCount; i++) missionClear(i);
+  P.trkTour = false;  // the Make a beat walkthrough is offered again
+  prefsSave();
 }

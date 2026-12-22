@@ -118,6 +118,99 @@ void loadDemo(Song &s, int pi) {
   p.drums[12].clap = true;
 }
 
+// ---- friendly helpers + starter beats (new for the beginner interface) -----------------------------------------------------------
+void noteLabel(uint8_t note, uint8_t octave, char *out6) {
+  if (note == TN_EMPTY || note > TN_B) {
+    std::strcpy(out6, "---");
+    return;
+  }
+  int n = 0;
+  out6[n++] = NOTE_NAMES[note][0];
+  if (NOTE_NAMES[note][1] == '#') out6[n++] = '#';
+  out6[n++] = (char)('0' + (octave % 10));
+  out6[n] = 0;
+}
+
+bool transposeCell(SynthCell &c, int semis) {
+  if (c.note == TN_EMPTY || c.note > TN_B) return false;
+  int idx = (int)c.octave * 12 + (c.note - 1) + semis;
+  if (idx < OCT_MIN * 12 || idx > OCT_MAX * 12 + 11) return false;
+  c.octave = (uint8_t)(idx / 12);
+  c.note = (uint8_t)(idx % 12 + 1);
+  return true;
+}
+
+bool cellOn(const Pattern &p, int row, int step) {
+  if (step < 0 || step >= NUM_STEPS || row < 0 || row >= NUM_ROWS) return false;
+  if (row >= NUM_DRUMS) return p.synth[row - NUM_DRUMS][step].note != TN_EMPTY;
+  const DrumCell &d = p.drums[step];
+  return row == 0 ? d.kick : row == 1 ? d.snare : row == 2 ? d.hihat : d.clap;
+}
+
+static const char *const STARTER_NAME[NUM_STARTERS] = {"Empty", "House", "Hip-hop", "Funk", "Acid"};
+static const char *const STARTER_BLURB[NUM_STARTERS] = {"A blank grid. Build your own.", "Steady kick, off-beat hats. 124 BPM", "Slow and heavy. 90 BPM", "Bouncy bass and snare. 108 BPM", "Squelchy bass line. 128 BPM"};
+const char *starterName(int i) { return STARTER_NAME[i < 0 || i >= NUM_STARTERS ? 0 : i]; }
+const char *starterBlurb(int i) { return STARTER_BLURB[i < 0 || i >= NUM_STARTERS ? 0 : i]; }
+
+// A drum lane written as 16 characters: 'x' = hit, anything else = silent.
+static void lane(Pattern &p, int which, const char *pat) {
+  for (int i = 0; i < NUM_STEPS && pat[i]; i++) {
+    if (pat[i] != 'x') continue;
+    DrumCell &d = p.drums[i];
+    (which == 0 ? d.kick : which == 1 ? d.snare : which == 2 ? d.hihat : d.clap) = true;
+  }
+}
+static void note(Pattern &p, int synth, int step, uint8_t n, uint8_t oct, bool accent = false, bool slide = false) { p.synth[synth][step] = {n, oct, accent, slide}; }
+static void patch(Song &s, int i, uint8_t wave, float cut, float res, float env, float dec, float vol) { s.synth[i] = {wave, cut, res, env, dec, vol}; }
+
+void loadStarter(Song &s, int i) {
+  if (i < 0 || i >= NUM_STARTERS) i = 0;
+  defaultSong(s);
+  Pattern &p = s.patterns[0];
+  patch(s, 0, W_SAW, 0.25f, 0.35f, 0.55f, 0.9997f, 0.85f);     // Bass
+  patch(s, 1, W_SQUARE, 0.45f, 0.25f, 0.40f, 0.9996f, 0.45f);  // Lead
+  patch(s, 2, W_TRI, 0.55f, 0.15f, 0.30f, 0.9993f, 0.30f);     // Bell
+  s.bpm = 120;
+  switch (i) {
+    case 1:  // House: four on the floor, off-beat hats, clap on 2 and 4, bass on the off-beats
+      s.bpm = 124;
+      lane(p, 0, "x...x...x...x...");
+      lane(p, 3, "....x.......x...");
+      lane(p, 2, "..x...x...x...x.");
+      note(p, 0, 2, TN_C, 2);  note(p, 0, 6, TN_C, 2);  note(p, 0, 10, TN_DS, 2);  note(p, 0, 14, TN_F, 2);
+      note(p, 1, 3, TN_G, 4, true);  note(p, 1, 6, TN_AS, 4);  note(p, 1, 11, TN_G, 4);  note(p, 1, 14, TN_F, 4);
+      note(p, 2, 0, TN_C, 5);  note(p, 2, 8, TN_DS, 5);  note(p, 2, 12, TN_G, 5);
+      break;
+    case 2:  // Hip-hop: slow, kick and snare with space between, steady hats
+      s.bpm = 90;
+      patch(s, 1, W_SINE, 0.6f, 0.1f, 0.3f, 0.9997f, 0.5f);
+      lane(p, 0, "x.....x...x.....");
+      lane(p, 1, "....x.......x...");
+      lane(p, 2, "x.x.x.x.x.x.x.x.");
+      note(p, 0, 0, TN_C, 2, true);  note(p, 0, 6, TN_C, 2);  note(p, 0, 10, TN_DS, 2);  note(p, 0, 12, TN_F, 2);
+      note(p, 1, 8, TN_G, 4);  note(p, 1, 11, TN_AS, 4);  note(p, 1, 14, TN_G, 4);
+      note(p, 2, 0, TN_C, 5);
+      break;
+    case 3:  // Funk: syncopated kick, bouncy bass, accents
+      s.bpm = 108;
+      lane(p, 0, "x..x......x.x...");
+      lane(p, 1, "....x.......x...");
+      lane(p, 2, "x.x.x.x.x.x.x.x.");
+      note(p, 0, 0, TN_C, 2, true);  note(p, 0, 3, TN_C, 2);  note(p, 0, 6, TN_DS, 2);  note(p, 0, 8, TN_C, 2, true);
+      note(p, 0, 10, TN_F, 2);  note(p, 0, 11, TN_DS, 2);  note(p, 0, 14, TN_G, 2);
+      note(p, 1, 4, TN_G, 4, true);  note(p, 1, 7, TN_AS, 4);  note(p, 1, 12, TN_G, 4);  note(p, 1, 15, TN_C, 5);
+      break;
+    case 4:  // Acid: the upstream demo line, with its drums
+      loadDemo(s, 0);
+      s.bpm = 128;
+      break;
+    default:  // Empty
+      break;
+  }
+  std::strncpy(s.name, STARTER_NAME[i], NAME_LEN);
+  s.name[NAME_LEN] = 0;
+}
+
 // ---- voices (ported from upstream) -------------------------------------------------------------------------------------
 void SynthVoice::noteOn(float newFreq, bool acc, bool slide) {
   targetFreq = newFreq;
@@ -264,6 +357,9 @@ void Engine::render(int16_t *out, size_t n) {
     if (t < NUM_SYNTHS) {
       float f = noteToFreq((uint8_t)((pv >> 8) & 0xFF), (uint8_t)(pv & 0xFF));
       if (f > 10.0f) synths[t].noteOn(f, false, false);
+    } else if (t - NUM_SYNTHS < NUM_DRUMS) {
+      int lane = t - NUM_SYNTHS;
+      drums[lane].trigger((DrumType)lane, ++drumCounter);
     }
   }
 
@@ -469,6 +565,14 @@ bool slotPath(int slot, char *buf, size_t cap) {
 bool slotTmpPath(int slot, char *buf, size_t cap) {
   if (slot < 0 || slot >= NUM_SLOTS) return false;
   int n = std::snprintf(buf, cap, "/trk/slot%d.tmp", slot);
+  return n > 0 && (size_t)n < cap;
+}
+bool draftPath(char *buf, size_t cap) {
+  int n = std::snprintf(buf, cap, "/trk/draft.otk");
+  return n > 0 && (size_t)n < cap;
+}
+bool draftTmpPath(char *buf, size_t cap) {
+  int n = std::snprintf(buf, cap, "/trk/draft.tmp");
   return n > 0 && (size_t)n < cap;
 }
 void defaultName(int slot, char *out13) {

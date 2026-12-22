@@ -24,6 +24,9 @@ static const char *resetName(esp_reset_reason_t r) {
   }
 }
 
+// The default 8 KB loop stack is too small for the storage-backed screens (tracker Save/Open overflowed it and reset the deck).
+SET_LOOP_TASK_STACK_SIZE(16 * 1024);
+
 void setup() {
   devc::begin();
   auto cfg = M5.config();

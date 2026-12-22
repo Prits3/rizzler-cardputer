@@ -40,7 +40,8 @@ void begin() {
   lastInput_ = millis();
 }
 
-void applyBrightness() { M5Cardputer.Display.setBrightness(brightnessValue()); }
+// The RGB LED is powered through the backlight pin (GPIO38), so the backlight must be at 100% while it is lit; see lights.cpp.
+void applyBrightness() { M5Cardputer.Display.setBrightness(lights::needsFullBacklight() ? 255 : dimmed_ ? 5 : brightnessValue()); }
 
 void setScreen(const char *name) { strlcpy(screen_, name, sizeof screen_); }
 const char *screen() { return screen_; }
@@ -261,7 +262,7 @@ void service() {
   uint32_t dimMs = kDimMs[P.dim < 5 ? P.dim : 4];
   if (dimMs && !dimmed_ && now - lastInput_ > dimMs) {
     dimmed_ = true;
-    M5Cardputer.Display.setBrightness(5);  // dim, never off: the screen must still be readable at a glance
+    applyBrightness();  // 5/255: dim, never off, so the screen is still readable at a glance (full while the RGB LED needs power)
   }
   jingleStep();
   lights::service();

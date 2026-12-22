@@ -31,7 +31,7 @@ To the author's knowledge nothing here is derived from GPL code (a GPL project w
 
 ### Cardputer-Adv-Tracker (MIT)
 Used in `src/tracker_logic.*` and `src/app_tracker.cpp`: voice DSP, drum sounds, note table, demo pattern, default patches, screen layouts and key mapping are ported from `CardputerTracker/CardputerTracker.ino`.
-The rest (song model, save format, tests) is new.
+The rest (song model, save format, tests) is new. The tracker's screens, controls, first-use walkthrough, starter beats, save slots and draft handling were redesigned for this project (the upstream key mapping and layouts are no longer used as they were).
 - Upstream: <https://github.com/qwertyuu/Cardputer-Adv-Tracker>, commit `5c7e4f7afb910c714b0dc0e0dd0186603d127bc7`
 
 ```

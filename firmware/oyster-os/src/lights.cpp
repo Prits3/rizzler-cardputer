@@ -4,6 +4,7 @@
 #include <math.h>
 
 #include "prefs.h"
+#include "ui.h"
 
 namespace lights {
 
@@ -11,7 +12,7 @@ namespace {
 bool ok_ = false, active_ = false, tried_ = false;
 uint8_t prevR = 0, prevG = 0, prevB = 0;  // what this firmware last asked the LED to show (the LED cannot be read back)
 uint32_t start_ = 0, lastStep_ = 0, shows_ = 0;
-constexpr uint32_t kDurationMs = 4500, kStepMs = 20;
+constexpr uint32_t kDurationMs = 4500, kStepMs = 20, kSettleMs = 40;  // after the backlight goes to full, give the LED's supply switch a moment
 constexpr uint8_t kBrightness = 130;  // 0..255 scale applied by the driver; bright enough to see through a case, gentle on the battery
 
 void hsv(float h, float s, float v, uint8_t &r, uint8_t &g, uint8_t &b) {
@@ -48,28 +49,39 @@ void begin() {
 bool available() { return ok_; }
 bool active() { return active_; }
 
+// M5Stack: on the Cardputer-ADV the RGB LED's supply switch is controlled by GPIO38, which is also the display backlight, and GPIO38 must be HIGH
+// before the LED is controlled. M5GFX drives that pin with PWM at the user's brightness (level 3 = 95/255 = 37% on), so the LED would lose power
+// between and during data frames. At brightness 255 the PWM duty is 100%, a steady high. ui::applyBrightness() asks us (see ui.cpp).
+bool needsFullBacklight() { return ok_ && (active_ || prevR || prevG || prevB); }
+
 void set(uint8_t r, uint8_t g, uint8_t b) {
   if (!ok_) return;
   prevR = r;
   prevG = g;
   prevB = b;
+  ui::applyBrightness();  // full backlight while a steady colour is on (and back to normal when it is switched off)
+  if (needsFullBacklight()) delay(kSettleMs);
   if (!active_) write(r, g, b);
 }
 
 void celebrate(bool force) {
   if (!ok_ || (!P.lights && !force)) return;
   active_ = true;
-  start_ = millis();
+  start_ = millis() + kSettleMs;
   lastStep_ = 0;
+  ui::applyBrightness();  // backlight to 100%: that is what powers the LED
   shows_++;
 }
 
 void service() {
   if (!active_) return;
-  uint32_t now = millis(), t = now - start_;
+  uint32_t now = millis();
+  if ((int32_t)(now - start_) < 0) return;  // still settling after the backlight change
+  uint32_t t = now - start_;
   if (t >= kDurationMs) {
+    write(prevR, prevG, prevB);  // restore the steady colour (off) while the supply is still on
     active_ = false;
-    write(prevR, prevG, prevB);  // restore
+    ui::applyBrightness();       // back to the saved (or dimmed) brightness unless a steady colour needs full power
     return;
   }
   if (now - lastStep_ < kStepMs) return;

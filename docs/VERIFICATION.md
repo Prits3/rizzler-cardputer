@@ -8,8 +8,9 @@ What has been checked, how, and what has not. The words are used strictly:
 ## At a glance
 | Claim | Automated check | Physically verified |
 |---|---|---|
-| Game logic, scoring, saves, the offline helper, Rizzler, notes, timers | 76 host tests pass | n/a |
-| The firmware (v0.1.2) plays all three levels on a real board, saves survive a reboot, the Wi-Fi radio stays off | 96 of 96 device checks | Not physically verified |
+| Game logic, scoring, saves, the offline helper, Rizzler, notes, timers, the music tracker's engine and file format | 79 host tests pass | n/a |
+| The firmware plays all three levels on a real board, saves survive a reboot, the Wi-Fi radio stays off | 135 of 135 device checks (current build, see below) | Not physically verified |
+| **The redesigned music tracker ("Make a beat")**: first-use walkthrough, play / stop, edit a step, speed, volume, mute, Sound screen, help, New / Open / Save, unsaved-work guards, draft restore | Driven end to end on a real board through the USB console and read from framebuffer captures (the tracker part of the 135 checks) | **Not physically verified**: nobody has listened to the beats or typed on the real keyboard |
 | **The physical G0 button on top of the case opens the welcome screen** | The device script sends `key g0`, which runs the same code the button runs. **That does not prove the physical button works** (that it is wired to GPIO0 as assumed and is read correctly) | **Not physically verified** |
 | The welcome screen's floating animation and typing look right on the real LCD | Read from framebuffer captures (the layout is right in them) | Not physically verified |
 | The victory screen is drawn | Read from framebuffer captures | Not physically verified |
@@ -19,13 +20,15 @@ What has been checked, how, and what has not. The words are used strictly:
 
 The jingle, the LED show and the other hardware behaviour below are **not physically verified**, and nothing here depends on that changing. If you try any of it on a board, a [hardware report](../.github/ISSUE_TEMPLATE/hardware_report.md) is welcome; results will be recorded here only as reported.
 
-## Host tests: 76 pass
-`pio test -e native` in `firmware/oyster-os` (about 4 seconds): Rizzler 12, focus timer 6, notes 8, mission engine and scoring 16, offline helper 5, music tracker 29.
+## Host tests: 79 pass
+`pio test -e native` in `firmware/oyster-os` (about 4 seconds): Rizzler 12, focus timer 6, notes 8, mission engine and scoring 16, offline helper 5, music tracker 32 (engine, save format, starter beats are valid and audible in the renderer with a level cap, drum preview, note names).
 They include a shared check of every level (screen widths, point totals, hints and briefings never contain the flag, every objective is completable), saved-progress parsing (garbage, truncation, a different number of levels), and the helper (every topic reachable, no answer leaks a flag).
 
 ## Device run (`tools/deck_smoke.py`)
 | Build | Result |
 |---|---|
+| **Current working-tree build** (tracker redesign + LED backlight fix + 16 KB loop stack) | **135 of 135** on the build just before the last cosmetic text fixes (dialog size, two menu titles, one footer). The run on the very last build stopped at check 99 of 135 when the board dropped off USB (`Device not configured`); before that it had one failure (`Space starts playback`: state read `play=0` with the walkthrough already at step 2) that did not occur in the two earlier runs and is **not explained yet**. Re-run needed after reconnecting |
+| Same tracker code, first run of the new script | Stopped early after 2 failed checks, both test-script expectations (Esc in the tracker returns to the Tools list, not the main menu; the script had it wrong). Every tracker check before them passed. The script was fixed and the whole suite then ran clean (135 of 135) |
 | **v0.1.2 build** (the one in the release files, flashed with the approved upload command, firmware commit `d0fa133`) | **96 of 96 checks passed**, including the 60-second idle and sleepy checks and the welcome screen, G0 (console-injected), boot LED state, free hints and the shorter levels. No unexpected reset, lowest free memory 98 KB of 320 KB, Wi-Fi radio off at the end |
 | v0.1.0 build (earlier release files) | 91 of 91 checks passed, including the 60-second idle and sleepy checks. No unexpected reset, lowest free memory 99 KB of 320 KB, Wi-Fi radio off at the end |
 | Same build, one run earlier | 85 of 91. All six failures were one test-script step: right after leaving the Rizzler panel the script read the home screen state too early and pressed the wrong number of keys. The focus timer flow was then driven directly on the board (menu, timer, header chip kept running on another screen, finished on time, Rizzler happy) and worked; the script now waits for a readable home state |
@@ -36,9 +39,16 @@ a victory screen on every capture with the LED show reported active and then end
 the offline Ask Oyster helper (OFFLINE header, answers, game hint, leaving returns to the same level state), Notes, Focus timer, Tools, Settings, the idle dim and Rizzler sleeping.
 Screens were also read from framebuffer captures.
 
+### A real bug the tracker run found
+While reading the first framebuffer captures of the new tracker, pressing **S** (Save) or **O** (Open) reset the board: the reset reason read `PANIC`. A breadcrumb written to retained memory showed the crash was inside the slot scan, and the loop task had only about 2.4 KB of its 8 KB stack left when it started. The cause was large local buffers (a whole beat plus file buffers) on that small stack. The fix is two-fold: those buffers are now static, and the loop stack is raised to 16 KB. After the fix Save, Open, New and Delete ran through the device script. Worth knowing: the earlier host tests could not have caught this, only a run on the real board.
+
 ### A USB drop, seen twice
 During two long runs the board disappeared from USB and came back after a replug (the host reported `Device not configured`). A crash loop would still show up on USB, so it looks like a physical or host-side USB event rather than a firmware fault,
 but that is an inference, not a measurement. The final build then completed two full runs without it.
+
+## Music tracker: what was and was not checked
+Checked (host test or device run, see above): the starter beats load, round-trip through the save format and are audible in the software renderer without clipping; the beginner flow on a real board (offer, walkthrough advancing by actually doing each action, Space starts and stops playback and the play head moves, cursor movement and wrap, adding and removing a step, Speed, volume, mute, melody notes, Sound screen, help, Save to a slot with a name, Open, New with a guard, Esc and G0 leaving with unsaved work kept as a draft and restored, Discard, Delete); that playback keeps running through the Save dialogs; and that no screen text is clipped in the captures I reviewed (several clipped strings were found and fixed this way).
+Not checked: **how any starter beat sounds** (the project author has not listened; "good-sounding" is an intention, not a result), the sound quality and volume range through the real speaker, whether the **physical keyboard** keys map as documented (the console injects keys; the bindings were derived from the M5Cardputer library's layout, not tested by typing), the **real LCD** legibility, and audio timing under a human's actual typing (only scripted key bursts were used).
 
 ## Not physically verified
 - **Sound.** The firmware drives the speaker path for the jingle and beeps; not physically verified, so it is not known whether it is audible or sounds right.

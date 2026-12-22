@@ -13,6 +13,7 @@ struct Prefs {
   uint8_t dim = 1;         // index into kDimMs: 30 s, 1 min, 2 min, 5 min, never
   bool large = false;      // large body text
   uint8_t talk = 0;        // dk::Talk
+  bool trkTour = false;    // the tracker's first-use walkthrough was shown (or skipped)
   bool lights = true;      // victory light show on the RGB LED (only if the board has one)
   String ssid, pass;       // OPTIONAL Wi-Fi, used only by tools that need a network
   dk::Progress progress;

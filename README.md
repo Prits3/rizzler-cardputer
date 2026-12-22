@@ -165,8 +165,8 @@ C++ on Arduino-ESP32 (ESP32-S3), built with PlatformIO on M5Cardputer and M5Unif
 
 | What | Result | Kind of evidence |
 |---|---|---|
-| 76 unit tests (missions, scoring, Rizzler, helper, notes, timer, tracker) | Pass | Automated, on a laptop |
-| Scripted run on a real Cardputer-ADV: all three levels played, wrong and malformed flags, victory screens, a reboot, the offline helper, 60 s idle and sleepy checks | **96 of 96** checks pass on the v0.1.2 build; Wi-Fi radio stayed off; lowest free memory about 98 KB of 320 KB | Automated, driving the real board over USB; reads firmware state and framebuffer captures |
+| 79 unit tests (missions, scoring, Rizzler, helper, notes, timer, tracker) | Pass | Automated, on a laptop |
+| Scripted run on a real Cardputer-ADV: all three levels played, wrong and malformed flags, victory screens, a reboot, the offline helper, 60 s idle and sleepy checks | **135 of 135** on the tracker build before the last cosmetic text fixes (the re-run on the very last build was interrupted by a USB drop, see [Verification](docs/VERIFICATION.md)); 96 of 96 on the v0.1.2 release build; Wi-Fi radio stayed off; lowest free memory about 98 KB of 320 KB | Automated, driving the real board over USB; reads firmware state and framebuffer captures |
 | Build and unit tests on GitHub Actions | Pass | Automated |
 | **Jingle through the speaker** | **Not physically verified** | Implemented. A driver call does not prove a sound was heard |
 | **RGB LED colours, order, visibility through the case** | **Not physically verified** | Implemented. The driver call and the firmware's "show running" report do not prove any light appeared |
@@ -191,7 +191,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md)
 <details>
 <summary><b>All the docs</b></summary>
 
-[Install](docs/INSTALL.md) · [Recovery](docs/RECOVERY.md) · [Controls](docs/CONTROLS.md) · [The game](docs/GAME.md) · [Create a mission](docs/CREATING_MISSIONS.md) · [Ask Oyster](docs/ASK_OYSTER.md) · [Rizzler](docs/RIZZLER.md) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Spoiler policy](docs/SPOILERS.md) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [Demo](docs/DEMO.md)
+[Install](docs/INSTALL.md) · [Recovery](docs/RECOVERY.md) · [Controls](docs/CONTROLS.md) · [Make a beat](docs/TRACKER.md) · [The game](docs/GAME.md) · [Create a mission](docs/CREATING_MISSIONS.md) · [Ask Oyster](docs/ASK_OYSTER.md) · [Rizzler](docs/RIZZLER.md) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Spoiler policy](docs/SPOILERS.md) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [Demo](docs/DEMO.md)
 </details>
 
 ## Credits and licence
