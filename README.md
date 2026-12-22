@@ -166,13 +166,13 @@ C++ on Arduino-ESP32 (ESP32-S3), built with PlatformIO on M5Cardputer and M5Unif
 | What | Result | Kind of evidence |
 |---|---|---|
 | 79 unit tests (missions, scoring, Rizzler, helper, notes, timer, tracker) | Pass | Automated, on a laptop |
-| Scripted run on a real Cardputer-ADV: all three levels played, wrong and malformed flags, victory screens, a reboot, the offline helper, 60 s idle and sleepy checks | **143 of 143** on the current build (96 of 96 on the v0.1.2 release build); Wi-Fi radio stayed off; lowest free memory about 85 KB of 320 KB | Automated, driving the real board over USB; reads firmware state and framebuffer captures |
+| Scripted run on a real Cardputer-ADV: all three levels played, wrong and malformed flags, victory screens, a reboot, the offline helper, 60 s idle and sleepy checks | **143 of 143** on the last published build, the Sound Focus tracker (96 of 96 on the v0.1.2 release build). **A newer build with a My Beats list is in development and has not passed the complete device test; it is not part of any release**; Wi-Fi radio stayed off; lowest free memory about 85 KB of 320 KB | Automated, driving the real board over USB; reads firmware state and framebuffer captures |
 | Build and unit tests on GitHub Actions | Pass | Automated |
 | **Jingle through the speaker** | **Not physically verified** | Implemented. A driver call does not prove a sound was heard |
 | **RGB LED colours, order, visibility through the case** | **Not physically verified** | Implemented. The driver call and the firmware's "show running" report do not prove any light appeared |
 | Real LCD look, keyboard feel, microSD, battery, the original Cardputer, the prebuilt merged image, restoring the factory backup | **Not physically verified** | Not done |
 
-The scripted run proves the firmware behaves as intended. It cannot prove how the device looks, sounds or feels. Method, the earlier 85/91 run (a test-script timing bug, explained) and a USB drop seen twice: [docs/VERIFICATION.md](docs/VERIFICATION.md).
+The scripted run proves the firmware behaves as intended. It cannot prove how the device looks, sounds or feels. Method, the earlier 85/91 run (a test-script timing bug, explained) and the USB drops seen so far (cause undetermined): [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 **Got a Cardputer-ADV?** If you try the victory celebration (Settings > Test celebration) or anything else in the last two rows, a [hardware report](https://github.com/Prits3/rizzler-cardputer/issues/new?template=hardware_report.md) is welcome.
 
