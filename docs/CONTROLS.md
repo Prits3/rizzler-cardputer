@@ -48,7 +48,7 @@ Wi-Fi survey: `Enter` details, `R` rescan, `Tab` channel chart. Connectivity che
 The survey never joins a network. The connectivity check joins only the network you saved in Settings, and asks for one only when you open it.
 
 ## Music tracker ("Make a beat")
-Tools, Music tracker. It opens on Sound Focus with a House starter beat loaded. `Space` plays and stops, `;` `.` pick the sound, `,` `/` move along the steps, `Enter` turns a step on or off, `-` `=` change the tempo, `9` `0` the volume, `M` mutes, `C` chooses a sound from a list, `Tab` switches to the Step Grid overview, `T` tunes a sound (advanced), `H` the guide, `N` `O` `S` New / Open / Save, `Esc` leaves (asking about unsaved edits), `Opt` or G0 leaves and keeps a draft.
+Tools, Music tracker. It opens on Sound Focus with a House starter beat loaded. `Space` plays and stops, `;` `.` pick the sound, `,` `/` move along the steps, `Enter` turns a step on or off, `-` `=` change the tempo, `9` `0` the volume, `M` mutes, `C` chooses a sound from a list, `Tab` switches to the Step Grid overview, `T` tunes a sound (advanced), `H` the guide, `O` My Beats (find, preview, open, rename, delete), `N` `S` New / Save, `Esc` leaves (asking about unsaved edits), `Opt` or G0 leaves and keeps a draft.
 Every key, the screens and how saving works are in [TRACKER.md](TRACKER.md).
 
 ## Notes

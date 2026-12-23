@@ -127,6 +127,7 @@ struct SlotInfo {
   bool exists = false;
   LoadResult res = LoadResult::Ok;
   char name[NAME_LEN + 1] = {0};
+  uint16_t bpm = 0;
 };
 struct App {
   View view = V_FOCUS;
@@ -233,18 +234,21 @@ void scanSlots() {
     Rd r = readSlot(i, t, why);
     s.exists = r != Rd::Missing;
     s.res = r == Rd::Ok ? LoadResult::Ok : (r == Rd::IoError ? LoadResult::TooShort : why);
-    if (r == Rd::Ok) std::strncpy(s.name, t.name, NAME_LEN);
+    if (r == Rd::Ok) {
+      std::strncpy(s.name, t.name, NAME_LEN);
+      s.bpm = t.bpm;
+    }
   }
 }
 
 // Atomic save: write the temp file, read it back and compare, then rename over the final file.
-bool saveFile(const char *fin, const char *tmp, String &err) {
+bool saveFile(const char *fin, const char *tmp, String &err, const Song &song) {
   if (!LittleFS.exists(DIR) && !LittleFS.mkdir(DIR)) {
     err = "the folder could not be created";
     return false;
   }
   static uint8_t buf[FILE_LEN];
-  size_t n = serialize(eng.song, buf, sizeof buf);
+  size_t n = serialize(song, buf, sizeof buf);
   if (n != FILE_LEN) {
     err = "the beat could not be converted for saving";
     return false;
@@ -292,13 +296,13 @@ bool saveFile(const char *fin, const char *tmp, String &err) {
   }
   return true;
 }
-bool saveSlotFile(int slot, String &err) {
+bool saveSlotFile(int slot, String &err, const Song &song) {
   char tmp[32], fin[32];
   if (!slotTmpPath(slot, tmp, sizeof tmp) || !slotPath(slot, fin, sizeof fin)) {
     err = "that slot does not exist";
     return false;
   }
-  return saveFile(fin, tmp, err);
+  return saveFile(fin, tmp, err, song);
 }
 bool saveDraft(String &err) {
   char tmp[32], fin[32];
@@ -310,7 +314,7 @@ bool saveDraft(String &err) {
     err = "no draft file name";
     return false;
   }
-  return saveFile(fin, tmp, err);
+  return saveFile(fin, tmp, err, eng.song);
 }
 void removeDraft() {
   if (!A.storageOk) return;
@@ -474,8 +478,8 @@ void drawWave(int x, int y, int w, int h, int lane, uint16_t col) {
 void drawButton(int x, int y, int w, int h, const char *key, const char *label, bool lit, uint16_t labelCol) {
   cv.fillRoundRect(x, y, w, h, 3, lit ? C_LAV : C_PANEL);
   const int ty = y + (h - 8) / 2;
-  txtS(x + 5, ty, key, lit ? C_BG : C_LAV, 1);
-  txtS(x + 5 + (int)std::strlen(key) * 6 + 4, ty, label, lit ? C_BG : labelCol, 1);
+  txtS(x + 4, ty, key, lit ? C_BG : C_LAV, 1);
+  txtS(x + 4 + (int)std::strlen(key) * 6 + 4, ty, label, lit ? C_BG : labelCol, 1);
 }
 
 // ---- Sound Focus: the default screen. One sound at a time, with room to see what it is, and the 16 steps under it. ------------------------
@@ -500,6 +504,7 @@ void drawFocus() {
   const uint8_t part = eng.curPattern.load() % NUM_PATTERNS;
   if (part) left += String(", PART ") + (char)('A' + part);
   txtS(8, 64, left, C_DIM, 1);
+  if (muted) txtS(8 + textW(left, 1) + 6, 64, "MUTED", C_AMBER, 1);
   String right = String("step ") + (A.step + 1);
   if (!isDrumRow(r) && cellOn(pat(), r, A.step)) {
     char nb[8];
@@ -537,16 +542,16 @@ void drawFocus() {
   if (A.tour) {
     drawCoach(97);
   } else {
-    int bx = 11;
+    int bx = 6;
     const struct {
       const char *k;
       const char *l;
       int id;
-    } B[4] = {{"C", "SOUND", 0}, {"-/=", "TEMPO", 1}, {"9/0", muted ? "MUTED" : "VOL", 2}, {"S", "SAVE", 3}};
+    } B[4] = {{"C", "SOUND", 0}, {"-/=", "TEMPO", 1}, {"S", "SAVE", 3}, {"O", "MY BEATS", 4}};
     for (int i = 0; i < 4; i++) {
-      const int w = 10 + (int)std::strlen(B[i].k) * 6 + 4 + (int)std::strlen(B[i].l) * 6;
-      drawButton(bx, 98, w, 13, B[i].k, B[i].l, fxOn() && A.fxBtn == B[i].id, (B[i].id == 2 && muted) ? C_AMBER : C_FG);
-      bx += w + 5;
+      const int w = 8 + (int)std::strlen(B[i].k) * 6 + 4 + (int)std::strlen(B[i].l) * 6;
+      drawButton(bx, 98, w, 13, B[i].k, B[i].l, fxOn() && A.fxBtn == B[i].id, C_FG);
+      bx += w + 4;
     }
     if (msgOn()) txtS(6, 114, clip(A.msg, 38), A.msgColor, 1);
     else drawPlayKeys(114, false);
@@ -682,7 +687,7 @@ void drawHelp() {
   static const char *const K1[8] = {"Space", "; .", ", /", "Enter", "- =", "9 0", "M", "C"};
   static const char *const D1[8] = {"play / stop", "pick a sound (up / down)", "move along the steps", "step on / off", "tempo slower / faster (BPM)", "volume down / up", "mute everything", "choose a sound from a list"};
   static const char *const K2[8] = {"S", "O", "N", "Tab", "T", "[ ]", "A G P", "Esc Opt"};
-  static const char *const D2[8] = {"save with a name (8 slots)", "open a saved beat", "new: pick a starter beat", "step grid / back to focus", "tune a sound (advanced)", "change a melody note", "accent, glide, part A-D", "leave; unsaved work is kept"};
+  static const char *const D2[8] = {"save with a name (8 slots)", "My Beats: find, preview, open", "new: pick a starter beat", "step grid / back to focus", "tune a sound (advanced)", "change a melody note", "accent, glide, part A-D", "leave; unsaved work is kept"};
   const bool p2 = A.helpPage == 1;
   txt(3, 17, p2 ? "SAVING AND MORE   (2/2)" : "THE KEYS   (1/2)", C_LAV);
   txt(190, 17, ", / flip", C_DIM);
@@ -726,64 +731,10 @@ String slotLabel(int i) {
   return s.name[0] ? String(s.name) : String("(no name)");
 }
 
-// Returns the chosen slot, or -1 if cancelled. `saving` changes the wording and starts on the slot in use (or the first empty one).
-int slotPicker(bool saving) {
-  scanSlots();
-  int sel = 0;
-  if (saving) {
-    sel = A.slot >= 0 ? A.slot : 0;
-    if (A.slot < 0)
-      for (int i = 0; i < NUM_SLOTS; i++)
-        if (!A.info[i].exists) { sel = i; break; }
-  } else if (A.slot >= 0) {
-    sel = A.slot;
-  }
-  while (true) {
-    ui::setScreen("tracker");
-    ui::setDetail(String("view=") + (saving ? "save" : "open") + ",sel=" + (sel + 1));
-    cv.fillScreen(ui::BG);
-    ui::header(saving ? "SAVE YOUR BEAT" : "OPEN A BEAT");
-    for (int i = 0; i < NUM_SLOTS; i++) {
-      const int y = 17 + i * 11;
-      const bool s = i == sel;
-      if (s) {
-        cv.fillRoundRect(3, y - 1, 234, 11, 2, ui::ACC_BG);
-        cv.fillRect(3, y + 1, 2, 7, ui::ACC);
-      }
-      ui::text(10, y + 1, String(i + 1), s ? ui::ACC : ui::DIM);
-      const bool ex = A.info[i].exists;
-      ui::text(24, y + 1, clip(slotLabel(i), 24), !ex ? ui::DIM : (A.info[i].res == LoadResult::Ok ? ui::FG : ui::BAD));
-      if (i == A.slot) ui::text(170, y + 1, "<- open now", ui::DIM);
-    }
-    ui::text(4, 106, "Saved on this deck's internal storage", ui::DIM);
-    ui::text(4, 115, saving ? "Pick a slot, then you name the beat." : "Pick a beat to open.", ui::DIM);
-    ui::footer(saving ? "; . pick  Ent save here  Esc cancel" : "; . pick  Ent open  Bksp del  Esc back");
-    ui::flush();
-    ui::Key k;
-    while (!ui::pollNav(k)) delay(8);
-    if (k.t == ui::Key::Up) sel = sel > 0 ? sel - 1 : NUM_SLOTS - 1;
-    else if (k.t == ui::Key::Down) sel = sel < NUM_SLOTS - 1 ? sel + 1 : 0;
-    else if (k.t == ui::Key::Enter) return sel;
-    else if (k.t == ui::Key::Esc || k.t == ui::Key::Home) return -1;
-    else if (k.t == ui::Key::Back && !saving && A.info[sel].exists) {
-      const String dt = String("Delete slot ") + (sel + 1);
-      if (ui::confirm(dt.c_str(), String("Delete \"") + slotLabel(sel) + "\" for good? This cannot be undone.")) {
-        char p[32], t[32];
-        slotPath(sel, p, sizeof p);
-        slotTmpPath(sel, t, sizeof t);
-        LittleFS.remove(p);
-        if (LittleFS.exists(t)) LittleFS.remove(t);
-        if (A.slot == sel) A.slot = -1;
-        scanSlots();
-      }
-    }
-  }
-}
-
 bool storageGuard(const char *what) {
   if (A.storageOk) return true;
-  ui::message("Storage not available", String("The deck's internal storage is not ready, so you cannot ") + what +
-                                           ". Beats still play and edit fine; they just will not be kept. Settings > Storage can reset it.",
+  ui::message("Storage not available", String("The deck's own storage is not ready, so you cannot ") + what +
+                                           ". Beats still play and edit fine; they just will not be kept. (Beats are kept inside the deck, so no SD card is involved.) Settings > Storage can reset it.",
               ui::WARN);
   return false;
 }
@@ -798,7 +749,7 @@ bool saveScreen(int &slot, String &name) {
   name = eng.song.name[0] ? String(eng.song.name) : String("My beat");
   while (true) {
     ui::setScreen("tracker");
-    ui::setDetail(String("view=save,sel=") + (slot + 1) + ",len=" + name.length());
+    ui::setDetail(String("view=save,sel=") + (slot + 1) + ",len=" + name.length() + ",used=" + (int)A.info[slot].exists);
     cv.fillScreen(ui::BG);
     ui::header("SAVE YOUR BEAT");
     ui::text(8, 20, "NAME", ui::DIM);
@@ -855,7 +806,7 @@ bool doSaveFlow() {
   if (!saveScreen(slot, name)) return false;
   sanitizeName(name.c_str(), eng.song.name);
   String err;
-  if (!saveSlotFile(slot, err)) {
+  if (!saveSlotFile(slot, err, eng.song)) {
     ui::message("Could not save", String("The beat was not saved because ") + err + ". Nothing is lost: it is still here and you can try again, maybe in another slot.", ui::BAD);
     return false;
   }
@@ -864,14 +815,14 @@ bool doSaveFlow() {
   A.draft = false;
   removeDraft();
   ui::beep(ui::Beep::Ok);
-  say(String("Saved \"") + eng.song.name + "\" to slot " + (slot + 1), C_OK);
+  say(String("Saved \"") + eng.song.name + "\" in My Beats #" + (slot + 1), C_OK);
   return true;
 }
 
 // Before something replaces the current beat: true = go ahead.
 bool guardUnsaved(const char *why) {
   if (!A.dirty) return true;
-  static const char *const O[3] = {"Save it first", "Do not save", "Cancel"};
+  static const char *const O[3] = {"Save it first", "Discard changes", "Cancel"};
   (void)why;  // the title has no room for it
   int c = ui::menu("UNSAVED CHANGES", O, 3, 0, ui::Tag::None, nullptr, "; . pick  Ent select  Esc cancel");
   if (c == 0) return doSaveFlow();
@@ -922,35 +873,223 @@ void doNew() {
   say(String("New beat: ") + starterName(sel) + ". SPACE plays it.", C_OK);
 }
 
-void doOpen() {
-  if (!storageGuard("open saved beats")) return;
-  const int slot = slotPicker(false);
-  if (slot < 0) return;
-  static Song t;
-  LoadResult why = LoadResult::Ok;
-  Rd r = readSlot(slot, t, why);
-  if (r == Rd::Missing) {
-    say(String("Slot ") + (slot + 1) + " is empty. Nothing to open.", C_WARN);
-    return;
-  }
-  if (r == Rd::IoError) {
-    ui::message("Could not open", String("Slot ") + (slot + 1) + " could not be read from storage. Your current beat is unchanged.", ui::BAD);
-    return;
-  }
-  if (r == Rd::Invalid) {
-    ui::message("Could not open", String("Slot ") + (slot + 1) + " is damaged (" + loadResultText(why) + "), so it was not opened. Your current beat is unchanged. You can delete it in the Open list with Backspace.", ui::BAD);
-    return;
-  }
-  if (!guardUnsaved("opening another")) return;
+// ---- My Beats: find, preview, open, rename and delete saved beats --------------------------------------------------------------------------
+// While a beat is previewed it is loaded into the engine in place of the one being edited; the editor's own beat is kept in
+// `backupSong` and put back on every way out of the list, so previewing never replaces or loses current work.
+Song backupSong, listSong;
+uint8_t backupPattern = 0;
+bool swapped = false, previewing = false;
+
+void restoreWork() {
   eng.playing = false;
-  eng.song = t;
+  previewing = false;
+  if (swapped) {
+    delay(50);  // let the audio task see "stopped" before the song under it changes
+    eng.song = backupSong;
+    eng.curPattern = backupPattern;
+    swapped = false;
+  }
+}
+bool startPreview(int slot) {
+  LoadResult why = LoadResult::Ok;
+  if (readSlot(slot, listSong, why) != Rd::Ok) return false;
+  eng.playing = false;
+  delay(50);
+  if (!swapped) {
+    backupSong = eng.song;
+    backupPattern = eng.curPattern.load();
+    swapped = true;
+  }
+  eng.song = listSong;
   eng.curPattern = 0;
-  A.slot = slot;
-  A.step = 0;
-  A.dirty = false;
-  A.draft = false;
-  removeDraft();
-  say(String("Opened \"") + t.name + "\" from slot " + (slot + 1), C_OK);
+  eng.playing = true;
+  previewing = true;
+  return true;
+}
+
+int beatIndex(int *idx) {  // the slots that hold something, in slot order
+  int n = 0;
+  for (int i = 0; i < NUM_SLOTS; i++)
+    if (A.info[i].exists) idx[n++] = i;
+  return n;
+}
+String beatName(int slot) {
+  const SlotInfo &s = A.info[slot];
+  if (s.res != LoadResult::Ok) return "Unreadable";
+  return s.name[0] ? String(s.name) : String("(no name)");
+}
+
+void drawMyBeats(const int *idx, int n, int pos, int top) {
+  cv.fillSprite(C_BG);
+  txtS(6, 3, "MY BEATS", C_FG, 2);
+  if (previewing) {
+    const bool mute = muted;
+    cv.fillRoundRect(108, 3, 84, 14, 7, mute ? C_BG : C_MINT);
+    if (mute) cv.drawRoundRect(108, 3, 84, 14, 7, C_AMBER);
+    cv.fillTriangle(114, 6, 114, 13, 121, 9, mute ? C_AMBER : C_BG);
+    txtS(126, 6, mute ? "MUTED" : "PREVIEW", mute ? C_AMBER : C_BG, 1);
+  }
+  if (n > 0) {
+    const String where = String(pos + 1) + " of " + n;
+    txtS(234 - textW(where, 1), 7, where, C_FG, 1);
+  }
+  cv.drawFastHLine(0, 20, SCREEN_W, C_LINE);
+  if (n == 0) {
+    txtS(18, 30, "Nothing saved yet", C_FG, 2);
+    txtS(12, 56, "Make a beat, then press S to save it.", C_DIM, 1);
+    txtS(12, 67, "Saved beats will show up here.", C_DIM, 1);
+    txtS(12, 86, "They are kept inside the deck itself,", C_DIM, 1);
+    txtS(12, 96, "so no SD card is needed.", C_DIM, 1);
+    keyHint(6, 119, "Esc", "back");
+    ui::flush();
+    return;
+  }
+  for (int i = 0; i < 4 && top + i < n; i++) {
+    const int k = top + i, slot = idx[k], y = 24 + i * 20;
+    const bool sel = k == pos, bad = A.info[slot].res != LoadResult::Ok;
+    if (sel) {
+      cv.fillRoundRect(4, y, 222, 18, 4, C_PANEL);
+      cv.drawRoundRect(4, y, 222, 18, 4, C_LAV);
+      cv.drawRoundRect(5, y + 1, 220, 16, 3, C_LAV);
+    }
+    txtS(11, y + 6, String(slot + 1), sel ? C_LAV : C_DIM, 1);
+    txtS(24, y + 1, clip(beatName(slot), 12), bad ? C_AMBER : (sel ? C_FG : C_DIM), 2);
+    const String tempo = bad ? String("damaged") : String((int)A.info[slot].bpm) + " BPM";
+    txtS(220 - textW(tempo, 1), y + 6, tempo, bad ? C_AMBER : (sel ? C_FG : C_DIM), 1);
+  }
+  if (top > 0) cv.fillTriangle(229, 36, 237, 36, 233, 30, C_DIM);
+  if (top + 4 < n) cv.fillTriangle(229, 90, 237, 90, 233, 96, C_DIM);
+  int x = keyHint(6, 108, "; .", "move");
+  x = keyHint(x, 108, "Space", previewing ? "stop" : "preview");
+  keyHint(x, 108, "Enter", "open");
+  x = keyHint(6, 119, "A", "rename / delete");
+  keyHint(x, 119, "Esc", "back");
+  ui::flush();
+}
+
+// The separate actions menu. Returns true if the list changed.
+bool beatActions(int slot) {
+  static const char *const O[3] = {"Rename", "Delete", "Back to the list"};
+  const int c = ui::menu("BEAT ACTIONS", O, 3, 0, ui::Tag::None, nullptr, "; . pick  Ent select  Esc back");
+  const bool bad = A.info[slot].res != LoadResult::Ok;
+  if (c == 0) {
+    if (bad) {
+      ui::message("Cannot rename", "This file is unreadable, so it cannot be renamed. You can delete it from Actions.", ui::WARN);
+      return false;
+    }
+    LoadResult why = LoadResult::Ok;
+    if (readSlot(slot, listSong, why) != Rd::Ok) {
+      ui::message("Cannot rename", "The beat could not be read from storage. Nothing was changed.", ui::BAD);
+      return false;
+    }
+    String name = listSong.name;
+    if (!ui::textInput("RENAME BEAT", "Up to 12 letters or numbers:", name, NAME_LEN)) return false;
+    if (!name.length()) name = "My beat";
+    sanitizeName(name.c_str(), listSong.name);
+    char tmp[32], fin[32];
+    String err;
+    if (!slotTmpPath(slot, tmp, sizeof tmp) || !slotPath(slot, fin, sizeof fin) || !saveFile(fin, tmp, err, listSong)) {
+      ui::message("Could not rename", String("The beat keeps its old name because ") + (err.length() ? err : String("the file could not be written")) + ".", ui::BAD);
+      return false;
+    }
+    if (A.slot == slot) std::strncpy(eng.song.name, listSong.name, NAME_LEN);  // the beat open in the editor keeps matching its file
+    return true;
+  }
+  if (c == 1) {
+    const String t = String("Delete \"") + beatName(slot) + "\"?";
+    if (!ui::confirm(t.c_str(), "This removes the saved beat for good. It cannot be undone.", "Ent delete  Esc keep it")) return false;
+    char p[32], t2[32];
+    slotPath(slot, p, sizeof p);
+    slotTmpPath(slot, t2, sizeof t2);
+    LittleFS.remove(p);
+    if (LittleFS.exists(t2)) LittleFS.remove(t2);
+    if (A.slot == slot) {  // the editor still holds this beat, but it is no longer saved anywhere
+      A.slot = -1;
+      A.dirty = true;
+    }
+    return true;
+  }
+  return false;
+}
+
+// Returns true if a beat was opened (the editor then shows it straight away).
+bool myBeats() {
+  if (!storageGuard("show saved beats")) return false;
+  eng.playing = false;  // stop the editor's own playback; the list plays only what you ask it to preview
+  scanSlots();
+  int idx[NUM_SLOTS];
+  int n = beatIndex(idx);
+  int pos = 0;
+  if (A.slot >= 0)  // start on the beat just saved or opened
+    for (int k = 0; k < n; k++)
+      if (idx[k] == A.slot) pos = k;
+  while (true) {
+    const int top = n <= 4 ? 0 : constrain(pos - 1, 0, n - 4);
+    ui::setScreen("tracker");
+    String shown = n ? beatName(idx[pos]) : String("");
+    shown.replace(",", ";");
+    shown.replace("=", ":");
+    ui::setDetail(String("view=mybeats,sel=") + (n ? pos + 1 : 0) + ",of=" + n + ",slot=" + (n ? idx[pos] : -1) + ",bpm=" + (n ? (int)A.info[idx[pos]].bpm : 0) + ",prev=" + (int)previewing + ",cur=" + A.slot + ",name=" + shown);
+    drawMyBeats(idx, n, pos, top);
+    ui::Key k;
+    while (!ui::pollNav(k)) delay(8);
+    if (k.t == ui::Key::Esc || k.t == ui::Key::Home) {
+      restoreWork();
+      return false;  // a pending Opt / G0 is picked up by the tracker's main loop
+    }
+    if (n == 0) continue;
+    const int slot = idx[pos];
+    if (k.t == ui::Key::Up || k.t == ui::Key::Down) {
+      pos = k.t == ui::Key::Up ? (pos > 0 ? pos - 1 : n - 1) : (pos < n - 1 ? pos + 1 : 0);
+      if (previewing && !startPreview(idx[pos])) previewing = false;  // keep playing as you browse
+    } else if (k.t == ui::Key::Char && k.c == ' ') {
+      if (previewing) {
+        eng.playing = false;
+        previewing = false;
+      } else if (!startPreview(slot)) {
+        ui::message("Cannot preview", "This beat could not be read, so it cannot be played. Your other beats are fine.", ui::WARN);
+      }
+    } else if (k.t == ui::Key::Char && (k.c == 'm' || k.c == 'M')) {
+      muted = !muted;
+      applyVolume();
+    } else if (k.t == ui::Key::Char && (k.c == 'a' || k.c == 'A')) {
+      restoreWork();
+      if (beatActions(slot)) {
+        scanSlots();
+        n = beatIndex(idx);
+        if (pos >= n) pos = n ? n - 1 : 0;
+        if (n)
+          for (int j = 0; j < n; j++)
+            if (idx[j] == slot) pos = j;
+      }
+    } else if (k.t == ui::Key::Enter) {
+      restoreWork();
+      LoadResult why = LoadResult::Ok;
+      if (A.info[slot].res != LoadResult::Ok) {
+        ui::message("Cannot open this beat", String("The file in slot ") + (slot + 1) + " is unreadable (" + loadResultText(A.info[slot].res) + "). Your current work is untouched and your other beats are fine. Use A to delete it.", ui::WARN);
+        continue;
+      }
+      if (!guardUnsaved("opening another")) continue;  // Cancel: stay in the list
+      const Rd r = readSlot(slot, listSong, why);
+      if (r != Rd::Ok) {
+        ui::message("Could not open", String("Slot ") + (slot + 1) + " could not be read from storage. Your current work is unchanged.", ui::BAD);
+        scanSlots();
+        n = beatIndex(idx);
+        if (pos >= n) pos = n ? n - 1 : 0;
+        continue;
+      }
+      eng.playing = false;
+      eng.song = listSong;
+      eng.curPattern = 0;
+      A.slot = slot;
+      A.step = 0;
+      A.dirty = false;
+      A.draft = false;
+      removeDraft();
+      say(String("Opened \"") + listSong.name + "\"", C_OK);
+      return true;
+    }
+  }
 }
 
 // Esc: ask. Opt / G0: never lose work, keep a draft and go. Returns true when the tracker should close.
@@ -1283,7 +1422,7 @@ bool handleKey(const ui::Key &k) {
     }
     case 'c': chooseSound(); A.redraw = true; break;
     case 'n': doNew(); A.redraw = true; break;
-    case 'o': doOpen(); A.redraw = true; break;
+    case 'o': myBeats(); A.redraw = true; break;
     case 's': tourEvent(EV_SAVE); doSaveFlow(); A.redraw = true; break;
     default: break;
   }

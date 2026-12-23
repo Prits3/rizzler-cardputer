@@ -31,7 +31,7 @@ class Deck:
         self.ser.port = port or find_port()
         self.ser.baudrate = baud
         self.ser.timeout = 0.2
-        self.ser.dtr = False  # keep reset lines idle so opening the port does not reboot the board
+        self.ser.dtr = False  # asked for idle reset lines, but on macOS opening this port still reboots the board (boot banner, uptime restarts): see docs/VERIFICATION.md
         self.ser.rts = False
         self.ser.open()
         time.sleep(0.1)
